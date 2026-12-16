@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ISO/IEC 27001:2022 Suite — Panel del SGSI</title>
+  <meta name="description" content="Suite web para gestionar un SGSI ISO/IEC 27001:2022: análisis de brechas, gestión de riesgos, auditoría interna y evidencias.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+  <style>
+    :root {
+      --bg: #0b1020; --bg2: #121a2e; --bg3: #18223b; --border: #243154;
+      --text: #e8ecf5; --text2: #b4bdd3; --text3: #7a86a3;
+      --blue: #5b9dff; --blue-dim: rgba(91,157,255,.14);
+      --green: #3ecf8e; --green-dim: rgba(62,207,142,.14);
+      --amber: #f5b544; --amber-dim: rgba(245,181,68,.14);
+      --orange: #ff8c4a; --orange-dim: rgba(255,140,74,.16);
+      --coral: #ff5d5d; --coral-dim: rgba(255,93,93,.16);
+      --purple: #a78bfa; --purple-dim: rgba(167,139,250,.14);
+      --gray: #8b95ad; --gray-dim: rgba(139,149,173,.14);
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'IBM Plex Sans', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
+    a { color: inherit; }
+    .mono { font-family: 'IBM Plex Mono', monospace; }
+
+    nav { display: flex; align-items: center; justify-content: space-between; padding: 0 28px; height: 60px; background: var(--bg2); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+    .nav-brand { display: flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; font-weight: 600; font-size: 15px; }
+    .nav-brand i { color: var(--blue); font-size: 22px; }
+    .nav-brand span { color: var(--blue); }
+    .nav-links { display: flex; gap: 4px; }
+    .nav-links a { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 8px; color: var(--text2); text-decoration: none; font-size: 13px; }
+    .nav-links a:hover { background: var(--bg3); color: var(--text); }
+    .nav-links a.active { background: var(--blue-dim); color: var(--blue); }
+
+    main { max-width: 1240px; margin: 0 auto; padding: 28px; }
+    .page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+    .eyebrow { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); font-weight: 600; }
+    h1 { font-size: 26px; font-weight: 600; margin: 4px 0; }
+    .subtitle { color: var(--text3); font-size: 13px; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg2); color: var(--text2); font: inherit; font-size: 13px; cursor: pointer; transition: .15s; white-space: nowrap; text-decoration: none; }
+    .btn:hover { border-color: var(--blue); color: var(--text); }
+    .btn.primary { background: var(--blue); border-color: var(--blue); color: #0b1020; font-weight: 500; }
+    .btn.danger:hover { border-color: var(--coral); color: var(--coral); }
+
+    .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    .card-title { font-size: 13px; font-weight: 600; color: var(--text2); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .card-title i { color: var(--blue); }
+    .card-title .more { margin-left: auto; font-weight: 400; font-size: 12px; color: var(--blue); text-decoration: none; }
+
+    .banner { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: var(--radius); background: var(--blue-dim); border: 1px solid rgba(91,157,255,.3); margin-bottom: 16px; font-size: 13px; color: var(--text2); }
+    .banner i { font-size: 22px; color: var(--blue); }
+    .banner b { color: var(--text); }
+    .banner .btn { margin-left: auto; }
+
+    /* Hero */
+    .hero { display: grid; grid-template-columns: 380px 1fr; gap: 16px; margin-bottom: 16px; }
+    .readiness { display: flex; gap: 22px; align-items: center; }
+    .ring { position: relative; width: 150px; height: 150px; flex-shrink: 0; }
+    .ring svg { transform: rotate(-90deg); }
+    .ring .c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .ring .v { font-family: 'IBM Plex Mono', monospace; font-size: 34px; font-weight: 500; }
+    .ring .l { font-size: 11px; color: var(--text3); }
+    .stage { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 500; margin: 6px 0 10px; }
+    .breakdown { display: grid; gap: 10px; }
+    .bd-row { display: grid; grid-template-columns: 190px 1fr 44px; gap: 10px; align-items: center; font-size: 12.5px; color: var(--text2); }
+    .bar { height: 8px; border-radius: 4px; background: var(--bg3); overflow: hidden; }
+    .bar div { height: 100%; border-radius: 4px; transition: width .5s; }
+    .bd-row .mono { text-align: right; color: var(--text); }
+    .weight { font-size: 10.5px; color: var(--text3); }
+
+    /* Módulos */
+    .modules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    .mod { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; text-decoration: none; display: flex; flex-direction: column; transition: .15s; position: relative; overflow: hidden; }
+    .mod:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .mod::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--accent); }
+    .mod-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .mod-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; background: var(--dim); color: var(--accent); }
+    .mod-num { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--text3); }
+    .mod-name { font-size: 15px; font-weight: 600; color: var(--text); }
+    .mod-desc { font-size: 12.5px; color: var(--text3); margin: 4px 0 14px; }
+    .mod-stat { display: flex; align-items: baseline; gap: 8px; margin-top: auto; }
+    .mod-stat .v { font-family: 'IBM Plex Mono', monospace; font-size: 26px; font-weight: 500; color: var(--text); }
+    .mod-stat .l { font-size: 12px; color: var(--text3); }
+    .mod .bar { margin: 10px 0 8px; }
+    .mod-foot { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text3); }
+    .mod-foot i { color: var(--accent); }
+
+    .grid-3 { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+    /* Acciones prioritarias */
+    .alert { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); text-decoration: none; }
+    .alert:last-child { border-bottom: none; }
+    .alert:hover .a-title { color: var(--blue); }
+    .a-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .a-title { font-size: 13px; color: var(--text); }
+    .a-sub { font-size: 11.5px; color: var(--text3); }
+    .a-count { font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 500; }
+    .all-good { display: flex; align-items: center; gap: 10px; color: var(--green); font-size: 13px; padding: 12px 0; }
+
+    /* Dominios */
+    .dom { margin-bottom: 14px; }
+    .dom:last-child { margin-bottom: 0; }
+    .dom-head { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--text2); margin-bottom: 5px; }
+    .dom-head .mono { color: var(--text); }
+    .stack { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--bg3); }
+    .stack div { height: 100%; }
+    .legend { display: flex; gap: 12px; margin-top: 14px; font-size: 11.5px; color: var(--text3); flex-wrap: wrap; }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+
+    /* Riesgos */
+    .risk-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); }
+    .risk-row:last-child { border-bottom: none; }
+    .r-name { font-size: 13px; color: var(--text); }
+    .r-sub { font-size: 11.5px; color: var(--text3); }
+    .lv { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11.5px; font-weight: 500; white-space: nowrap; }
+    .lv.LOW { background: var(--green-dim); color: var(--green); }
+    .lv.MEDIUM { background: var(--amber-dim); color: var(--amber); }
+    .lv.HIGH { background: var(--orange-dim); color: var(--orange); }
+    .lv.CRITICAL { background: var(--coral-dim); color: var(--coral); }
+    .muted { color: var(--text3); font-size: 13px; padding: 8px 0; }
+
+    /* Hoja de ruta */
+    .roadmap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; position: relative; }
+    .phase { padding: 0 14px 0 0; position: relative; }
+    .phase-line { height: 4px; background: var(--bg3); border-radius: 2px; margin: 15px 0 14px 34px; position: absolute; left: 0; right: 0; top: 0; }
+    .phase-line div { height: 100%; border-radius: 2px; }
+    .phase:last-child .phase-line { display: none; }
+    .phase-dot { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; border: 2px solid; position: relative; z-index: 1; background: var(--bg2); margin-bottom: 12px; }
+    .phase-title { font-size: 13px; font-weight: 600; color: var(--text); }
+    .phase-sub { font-size: 12px; color: var(--text3); margin: 2px 0 6px; }
+    .phase-status { font-size: 11px; font-weight: 500; }
+
+    footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; color: var(--text3); font-size: 11.5px; padding: 24px 0 8px; border-top: 1px solid var(--border); margin-top: 8px; }
+    footer a { color: var(--text2); }
+
+    @media (max-width: 1100px) {
+      .hero, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .modules { grid-template-columns: repeat(2, 1fr); }
+      .roadmap { grid-template-columns: repeat(2, 1fr); row-gap: 20px; }
+      .phase-line { display: none; }
+    }
+    @media (max-width: 640px) {
+      .modules { grid-template-columns: 1fr; }
+      .readiness { flex-direction: column; align-items: flex-start; }
+      .nav-links span { display: none; }
+      .bd-row { grid-template-columns: 110px 1fr 40px; }
+    }
+    @media print {
+      :root { --bg: #fff; --bg2: #fff; --bg3: #f3f5f9; --border: #d9dee8; --text: #111827; --text2: #374151; --text3: #6b7280; }
+      nav, .header-actions, .banner, footer { display: none !important; }
+      main { padding: 0; max-width: none; }
+      .card, .mod { break-inside: avoid; }
+      body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="nav-brand" href="index.html"><i class="ti ti-shield-lock"></i>ISO <span>27001</span></a>
+    <div class="nav-links">
+      <a href="index.html" class="active"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span></a>
+      <a href="modules/gap-analysis.html"><i class="ti ti-chart-dots"></i><span>Gap Analysis</span></a>
+      <a href="modules/risk-management.html"><i class="ti ti-alert-triangle"></i><span>Riesgos</span></a>
+      <a href="modules/audit.html"><i class="ti ti-clipboard-check"></i><span>Auditoría</span></a>
+      <a href="modules/evidence.html"><i class="ti ti-folder-check"></i><span>Evidencias</span></a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="page-header">
+      <div>
+        <div class="eyebrow">Sistema de Gestión de Seguridad de la Información</div>
+        <h1 id="title">Panel del SGSI</h1>
+        <div class="subtitle" id="subtitle">Estado consolidado de la implementación de ISO/IEC 27001:2022</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn" onclick="exportBackup()"><i class="ti ti-database-export"></i>Respaldo</button>
+        <button class="btn" onclick="document.getElementById('backup-file').click()"><i class="ti ti-database-import"></i>Restaurar</button>
+        <input type="file" id="backup-file" accept="application/json" style="display:none" onchange="importBackup(event)">
+        <button class="btn primary" onclick="window.print()"><i class="ti ti-file-type-pdf"></i>Informe ejecutivo</button>
+      </div>
+    </div>
+
+    <div class="banner" id="demo-banner" style="display:none">
+      <i class="ti ti-sparkles"></i>
+      <div><b>¿Primera vez aquí?</b> Carga un escenario de demostración para ver la suite funcionando con datos de ejemplo de una organización ficticia. Puedes borrarlo cuando quieras.</div>
+      <button class="btn primary" onclick="loadDemo()"><i class="ti ti-player-play"></i>Cargar demostración</button>
+    </div>
+
+    <!-- Índice de preparación -->
+    <section class="hero">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-target-arrow"></i>Preparación para la certificación</div>
+        <div class="readiness">
+          <div class="ring"><svg width="150" height="150" viewBox="0 0 150 150" id="ring-svg"></svg>
+            <div class="c"><div class="v" id="ready-v">0%</div><div class="l">índice global</div></div></div>
+          <div>
+            <span class="stage" id="stage">—</span>
+            <div class="subtitle" id="stage-desc" style="font-size:12.5px"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-chart-bar"></i>Composición del índice</div>
+        <div class="breakdown" id="breakdown"></div>
+        <div class="weight" style="margin-top:12px">Índice ponderado: controles del Anexo A 40% · información documentada 25% · conformidad de la auditoría interna 20% · riesgos dentro del apetito 15%.</div>
+      </div>
+    </section>
+
+    <!-- Módulos -->
+    <section class="modules" id="modules"></section>
+
+    <!-- Acciones, dominios y riesgos -->
+    <section class="grid-3">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-urgent"></i>Acciones prioritarias</div>
+        <div id="alerts"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-layout-list"></i>Anexo A por dominio<a class="more" href="modules/gap-analysis.html">Ver detalle →</a></div>
+        <div id="domains"></div>
+        <div class="legend"><span><i class="dot" style="background:var(--green)"></i>Completo</span><span><i class="dot" style="background:var(--amber)"></i>Parcial</span><span><i class="dot" style="background:var(--coral)"></i>Inexistente</span><span><i class="dot" style="background:var(--gray)"></i>N/A</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-flame"></i>Riesgos principales<a class="more" href="modules/risk-management.html">Ver registro →</a></div>
+        <div id="top-risks"></div>
+      </div>
+    </section>
+
+    <!-- Hoja de ruta -->
+    <section class="card" style="margin-bottom:16px">
+      <div class="card-title"><i class="ti ti-route"></i>Hoja de ruta de implementación</div>
+      <div class="roadmap" id="roadmap"></div>
+    </section>
+
+    <footer>
+      <span>ISO/IEC 27001:2022 Suite · Herramienta de código abierto. Los datos se guardan solo en este navegador; nada se envía a ningún servidor.</span>
+      <span><a href="#" onclick="clearAll();return false">Borrar todos los datos</a></span>
+    </footer>
+  </main>
+
+  <script>
+    // ---------- Datos de los módulos (mismas claves que cada página) ----------
+    const KEYS = ['iso_gap_data', 'iso_gap', 'iso_gap_notes', 'iso_gap_meta', 'iso_risks', 'iso_risk_appetite',
+                  'iso_audit_data', 'iso_audit_meta', 'iso_findings', 'iso_evidence', 'iso_evidence_view'];
+    function load(k, f) { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch (e) { return f; } }
+    function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const isoToday = () => new Date().toISOString().slice(0, 10);
+
+    // Anexo A: número de controles por dominio
+    const DOMAINS = [['A.5', 'Organizacionales', 37], ['A.6', 'Personas', 8], ['A.7', 'Físicos', 14], ['A.8', 'Tecnológicos', 34]];
+    const ALL_CONTROLS = DOMAINS.flatMap(([d, , n]) => Array.from({ length: n }, (_, i) => `${d}.${i + 1}`));
+    const AUDIT_QUESTIONS = { C4: 4, C5: 4, C6: 4, C7: 5, C8: 4, C9: 5, C10: 4 };
+    const LEVEL_ES = { LOW: 'Bajo', MEDIUM: 'Medio', HIGH: 'Alto', CRITICAL: 'Crítico' };
+    const getLevel = v => v >= 20 ? 'CRITICAL' : v >= 10 ? 'HIGH' : v >= 5 ? 'MEDIUM' : 'LOW';
+
+    function compute() {
+      const gap = load('iso_gap_data', {}), risks = load('iso_risks', []), evidence = load('iso_evidence', []);
+      const audit = load('iso_audit_data', {}), appetite = +load('iso_risk_appetite', 9);
+
+      // Anexo A
+      const g = { full: 0, partial: 0, none: 0, na: 0, evaluated: 0 };
+      ALL_CONTROLS.forEach(c => { const s = gap[c] || 'none'; g[s]++; if (gap[c]) g.evaluated++; });
+      const applicable = ALL_CONTROLS.length - g.na;
+      g.score = applicable ? Math.round(((g.full + g.partial * .5) / applicable) * 100) : 0;
+      g.domains = DOMAINS.map(([d, name, n]) => {
+        const s = { full: 0, partial: 0, none: 0, na: 0 };
+        ALL_CONTROLS.filter(c => c.startsWith(d + '.')).forEach(c => s[gap[c] || 'none']++);
+        const ap = n - s.na;
+        return { d, name, n, ...s, score: ap ? Math.round(((s.full + s.partial * .5) / ap) * 100) : 0 };
+      });
+
+      // Evidencias
+      const e = { total: evidence.length, approved: evidence.filter(x => x.status === 'approved').length,
+        review: evidence.filter(x => x.status === 'review').length, pending: evidence.filter(x => x.status === 'pending').length,
+        overdue: evidence.filter(x => x.review && x.review < isoToday()).length };
+      e.score = e.total ? Math.round((e.approved / e.total) * 100) : 0;
+
+      // Auditoría
+      const a = { ok: 0, nc: 0, obs: 0, na: 0, total: 0, major: 0, openCap: 0, overdueCap: 0 };
+      Object.entries(AUDIT_QUESTIONS).forEach(([cl, n]) => {
+        for (let i = 0; i < n; i++) {
+          const k = `${cl}-${i}`, v = audit[k]; a.total++;
+          if (v) a[v]++;
+          if (v === 'nc') {
+            if (audit[k + '_sev'] === 'major') a.major++;
+            if ((audit[k + '_cap'] || 'open') !== 'closed') { a.openCap++; if (audit[k + '_due'] && audit[k + '_due'] < isoToday()) a.overdueCap++; }
+          }
+        }
+      });
+      a.answered = a.ok + a.nc + a.obs + a.na;
+      const evaluated = a.ok + a.nc + a.obs;
+      a.score = evaluated ? Math.round(((a.ok + a.obs) / evaluated) * 100) : 0;
+      a.progress = Math.round((a.answered / a.total) * 100);
+
+      // Riesgos
+      const res = r => (r.resProb || r.prob) * (r.resImpact || r.impact);
+      const r = { total: risks.length, appetite,
+        over: risks.filter(x => res(x) > appetite).length,
+        high: risks.filter(x => x.prob * x.impact >= 10).length,
+        treated: risks.filter(x => x.status === 'closed').length,
+        top: [...risks].sort((x, y) => res(y) - res(x) || (y.prob * y.impact) - (x.prob * x.impact)).slice(0, 5).map(x => ({ ...x, resScore: res(x) })) };
+      r.score = r.total ? Math.round(((r.total - r.over) / r.total) * 100) : 0;
+
+      // Índice global (solo cuenta los módulos con datos)
+      const parts = [[g.score, .40, g.evaluated > 0], [e.score, .25, e.total > 0], [a.score, .20, a.answered > 0], [r.score, .15, r.total > 0]];
+      const w = parts.filter(p => p[2]).reduce((s, p) => s + p[1], 0);
+      const readiness = w ? Math.round(parts.filter(p => p[2]).reduce((s, p) => s + p[0] * p[1], 0) / w) : 0;
+      const hasData = parts.some(p => p[2]);
+      return { g, e, a, r, readiness, hasData };
+    }
+
+    function render() {
+      const { g, e, a, r, readiness, hasData } = compute();
+      const meta = load('iso_gap_meta', {}), ameta = load('iso_audit_meta', {});
+      const org = meta.org || ameta.scope;
+      document.getElementById('title').textContent = org ? `Panel del SGSI — ${org}` : 'Panel del SGSI';
+      document.getElementById('demo-banner').style.display = hasData ? 'none' : 'flex';
+
+      // Anillo
+      const rr = 62, circ = 2 * Math.PI * rr, color = readiness >= 80 ? 'var(--green)' : readiness >= 55 ? 'var(--amber)' : readiness > 0 ? 'var(--coral)' : 'var(--bg3)';
+      document.getElementById('ring-svg').innerHTML = `<circle cx="75" cy="75" r="${rr}" fill="none" stroke="var(--bg3)" stroke-width="14"/>
+        <circle cx="75" cy="75" r="${rr}" fill="none" stroke="${color}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(readiness / 100) * circ} ${circ}"/>`;
+      document.getElementById('ready-v').textContent = readiness + '%';
+      const stages = [
+        [0, 'Sin iniciar', 'var(--text3)', 'var(--gray-dim)', 'Comienza por el análisis de brechas para conocer el estado actual de los 93 controles.'],
+        [1, 'Diagnóstico inicial', 'var(--coral)', 'var(--coral-dim)', 'Brechas significativas. Prioriza el tratamiento de riesgos y la documentación obligatoria.'],
+        [55, 'Implementación en curso', 'var(--amber)', 'var(--amber-dim)', 'Buen avance. Cierra las no conformidades y aprueba la documentación pendiente.'],
+        [80, 'Listo para auditoría de certificación', 'var(--green)', 'var(--green-dim)', 'El SGSI muestra madurez suficiente para la auditoría de etapa 1.']
+      ];
+      let st = stages[0]; stages.forEach(s => { if (readiness >= s[0] && (hasData || s[0] === 0)) st = s; });
+      if (a.major && st[0] === 80) st = [55, 'Pendiente: NC mayores abiertas', 'var(--amber)', 'var(--amber-dim)', 'Las no conformidades mayores deben cerrarse antes de la certificación.'];
+      const stage = document.getElementById('stage');
+      stage.textContent = st[1]; stage.style.color = st[2]; stage.style.background = st[3];
+      document.getElementById('stage-desc').textContent = st[4];
+
+      // Composición
+      const bd = [['Controles del Anexo A', g.score, 'var(--blue)', g.evaluated], ['Documentación aprobada', e.score, 'var(--purple)', e.total],
+                  ['Conformidad de la auditoría', a.score, 'var(--green)', a.answered], ['Riesgos dentro del apetito', r.score, 'var(--coral)', r.total]];
+      document.getElementById('breakdown').innerHTML = bd.map(([l, v, c, n]) => `<div class="bd-row"><span>${l}</span>
+        <div class="bar"><div style="width:${v}%;background:${c}"></div></div><span class="mono">${n ? v + '%' : '—'}</span></div>`).join('');
+
+      // Módulos
+      const mods = [
+        { href: 'modules/gap-analysis.html', n: '01', name: 'Análisis de brechas', desc: 'Nivel de implementación de los 93 controles del Anexo A.', icon: 'ti-chart-dots', accent: 'var(--blue)', dim: 'var(--blue-dim)',
+          v: g.score + '%', l: 'cumplimiento', bar: (g.evaluated / 93) * 100, foot: `${g.evaluated}/93 controles evaluados` },
+        { href: 'modules/risk-management.html', n: '02', name: 'Gestión de riesgos', desc: 'Registro, mapa de calor y tratamiento (ISO 27005).', icon: 'ti-alert-triangle', accent: 'var(--coral)', dim: 'var(--coral-dim)',
+          v: r.total, l: 'riesgos', bar: r.total ? (r.treated / r.total) * 100 : 0, foot: `${r.treated} tratados · ${r.over} sobre el apetito` },
+        { href: 'modules/audit.html', n: '03', name: 'Auditoría interna', desc: 'Lista de verificación de las cláusulas 4–10 y plan de acción.', icon: 'ti-clipboard-check', accent: 'var(--green)', dim: 'var(--green-dim)',
+          v: a.answered ? a.score + '%' : '—', l: 'conformidad', bar: a.progress, foot: `${a.answered}/${a.total} requisitos · ${a.nc} NC` },
+        { href: 'modules/evidence.html', n: '04', name: 'Gestión de evidencias', desc: 'Información documentada obligatoria y su aprobación.', icon: 'ti-folder-check', accent: 'var(--purple)', dim: 'var(--purple-dim)',
+          v: `${e.approved}/${e.total}`, l: 'aprobados', bar: e.score, foot: `${e.review} en revisión · ${e.pending} pendientes` }
+      ];
+      document.getElementById('modules').innerHTML = mods.map(m => `<a class="mod" href="${m.href}" style="--accent:${m.accent};--dim:${m.dim}">
+        <div class="mod-top"><div class="mod-icon"><i class="ti ${m.icon}"></i></div><span class="mod-num">MÓDULO ${m.n}</span></div>
+        <div class="mod-name">${m.name}</div><div class="mod-desc">${m.desc}</div>
+        <div class="mod-stat"><span class="v">${m.v}</span><span class="l">${m.l}</span></div>
+        <div class="bar"><div style="width:${m.bar}%;background:${m.accent}"></div></div>
+        <div class="mod-foot"><span>${m.foot}</span><i class="ti ti-arrow-right"></i></div></a>`).join('');
+
+      // Acciones prioritarias
+      const alerts = [
+        [a.major, 'No conformidades mayores abiertas', 'Bloquean la certificación', 'ti-alert-octagon', 'var(--coral)', 'var(--coral-dim)', 'modules/audit.html'],
+        [r.over, 'Riesgos por encima del apetito', `Riesgo residual > ${r.appetite}`, 'ti-flame', 'var(--coral)', 'var(--coral-dim)', 'modules/risk-management.html'],
+        [a.overdueCap, 'Acciones correctivas vencidas', 'Fecha compromiso superada', 'ti-clock-exclamation', 'var(--orange)', 'var(--orange-dim)', 'modules/audit.html'],
+        [g.evaluated ? g.none : 0, 'Controles del Anexo A inexistentes', 'Brechas abiertas en el gap analysis', 'ti-shield-x', 'var(--amber)', 'var(--amber-dim)', 'modules/gap-analysis.html'],
+        [e.overdue, 'Documentos con revisión vencida', 'Información documentada desactualizada', 'ti-file-alert', 'var(--amber)', 'var(--amber-dim)', 'modules/evidence.html'],
+        [e.pending, 'Documentos pendientes de elaborar', 'Información documentada obligatoria', 'ti-file-plus', 'var(--purple)', 'var(--purple-dim)', 'modules/evidence.html'],
+        [93 - g.evaluated, 'Controles sin evaluar', 'Completa el análisis de brechas', 'ti-list-search', 'var(--blue)', 'var(--blue-dim)', 'modules/gap-analysis.html'],
+      ].filter(x => x[0] > 0).slice(0, 6);
+      document.getElementById('alerts').innerHTML = alerts.length
+        ? alerts.map(([n, t, s, i, c, d, h]) => `<a class="alert" href="${h}"><div class="a-icon" style="background:${d};color:${c}"><i class="ti ${i}"></i></div>
+            <div><div class="a-title">${t}</div><div class="a-sub">${s}</div></div><span class="a-count" style="color:${c}">${n}</span></a>`).join('')
+        : `<div class="all-good"><i class="ti ti-circle-check" style="font-size:22px"></i>No hay acciones prioritarias pendientes.</div>`;
+
+      // Dominios
+      const C = { full: 'var(--green)', partial: 'var(--amber)', none: 'var(--coral)', na: 'var(--gray)' };
+      document.getElementById('domains').innerHTML = g.domains.map(d => `<div class="dom">
+        <div class="dom-head"><span>${d.d} · ${d.name} <span style="color:var(--text3)">(${d.n})</span></span><span class="mono">${d.score}%</span></div>
+        <div class="stack">${['full', 'partial', 'none', 'na'].map(k => `<div style="width:${(d[k] / d.n) * 100}%;background:${C[k]}"></div>`).join('')}</div></div>`).join('');
+
+      // Riesgos principales
+      document.getElementById('top-risks').innerHTML = r.top.length
+        ? r.top.map(x => { const lv = getLevel(x.resScore); return `<div class="risk-row">
+            <div><div class="r-name">${esc(x.asset)}</div><div class="r-sub">${esc(x.id)} · ${esc(x.threat)}</div></div>
+            <span class="lv ${lv}" title="Riesgo residual">${LEVEL_ES[lv]} <span class="mono" style="opacity:.75">${x.resScore}</span>${x.resScore > r.appetite ? ' <i class="ti ti-alert-triangle"></i>' : ''}</span></div>`; }).join('')
+        : '<div class="muted">Aún no hay riesgos registrados.</div>';
+
+      // Hoja de ruta
+      const phases = [
+        ['Fase 1', 'Análisis de brechas', 'Diagnóstico frente a los 93 controles', 'ti-chart-dots', (g.evaluated / 93) * 100],
+        ['Fase 2', 'Gestión de riesgos', 'Evaluar y tratar riesgos (6.1.2 / 6.1.3)', 'ti-alert-triangle', r.total ? (r.treated / r.total) * 100 : 0],
+        ['Fase 3', 'Documentación', 'Políticas, procedimientos y registros', 'ti-folder-check', e.score],
+        ['Fase 4', 'Auditoría interna', 'Verificar y cerrar no conformidades (9.2)', 'ti-clipboard-check', a.progress]
+      ];
+      document.getElementById('roadmap').innerHTML = phases.map(([f, t, s, i, p]) => {
+        p = Math.round(p);
+        const [lbl, c] = p >= 100 ? ['Completada', 'var(--green)'] : p > 0 ? [`En curso · ${p}%`, 'var(--amber)'] : ['Pendiente', 'var(--text3)'];
+        return `<div class="phase"><div class="phase-line"><div style="width:${p >= 100 ? 100 : 0}%;background:var(--green)"></div></div>
+          <div class="phase-dot" style="border-color:${c};color:${c}"><i class="ti ${p >= 100 ? 'ti-check' : i}"></i></div>
+          <div class="mono" style="font-size:10.5px;color:var(--text3)">${f}</div><div class="phase-title">${t}</div>
+          <div class="phase-sub">${s}</div><div class="phase-status" style="color:${c}">${lbl}</div></div>`;
+      }).join('');
+    }
+
+    // ---------- Respaldo completo de la suite ----------
+    function download(content, name, type) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content], { type }));
+      a.download = name; a.click(); URL.revokeObjectURL(a.href);
+    }
+    function exportBackup() {
+      const data = {}; KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) data[k] = JSON.parse(v); });
+      download(JSON.stringify({ tool: 'ISO-27001-Suite', type: 'backup', version: 2, exported: new Date().toISOString(), data }, null, 2), `respaldo-sgsi-${isoToday()}.json`, 'application/json');
+    }
+    function importBackup(ev) {
+      const file = ev.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const json = JSON.parse(reader.result);
+          if (!json.data || typeof json.data !== 'object') throw new Error();
+          if (!confirm('¿Restaurar este respaldo? Reemplazará los datos actuales de todos los módulos.')) return;
+          Object.entries(json.data).forEach(([k, v]) => { if (KEYS.includes(k)) store(k, v); });
+          render();
+        } catch (e) { alert('El archivo no es un respaldo válido de esta suite.'); }
+      };
+      reader.readAsText(file); ev.target.value = '';
+    }
+    function clearAll() {
+      if (!confirm('¿Borrar todos los datos de los cuatro módulos? Esta acción no se puede deshacer. Exporta un respaldo antes si quieres conservarlos.')) return;
+      KEYS.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      render();
+    }
+
+    // ---------- Escenario de demostración (organización ficticia) ----------
+    function loadDemo() {
+      const gap = {}, notes = {};
+      const pattern = ['full', 'full', 'partial', 'full', 'none', 'partial', 'full', 'na', 'full', 'partial', 'full', 'none'];
+      ALL_CONTROLS.forEach((c, i) => gap[c] = pattern[i % pattern.length]);
+      Object.assign(gap, { 'A.5.1': 'full', 'A.5.15': 'partial', 'A.5.16': 'full', 'A.5.18': 'partial', 'A.8.2': 'none', 'A.8.5': 'partial', 'A.8.13': 'full', 'A.8.24': 'none', 'A.6.3': 'partial' });
+      notes['A.5.1'] = { evidence: 'Política de SI v2.1 aprobada por la Junta Directiva (acta 04/2026).', owner: 'CISO' };
+      notes['A.8.2'] = { evidence: 'Cuentas de administrador de dominio sin solución PAM ni revisión trimestral.', owner: 'Jefe de Infraestructura' };
+      store('iso_gap_data', gap); store('iso_gap_notes', notes);
+      store('iso_gap', ALL_CONTROLS.filter(c => gap[c] !== 'none').map(c => ({ id: c, domain: c.split('.').slice(0, 2).join('.'), status: gap[c] })));
+      store('iso_gap_meta', { org: 'Cafetalera Demo S.A.' });
+
+      const today = new Date(), d = n => { const x = new Date(today); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+      const es = new Date().toLocaleDateString('es-CR');
+      store('iso_risk_appetite', 9);
+      store('iso_risks', [
+        { id: 'R-001', asset: 'Directorio Activo', threat: 'Abuso de cuentas privilegiadas', vuln: 'Administradores de dominio sin MFA ni PAM', prob: 4, impact: 5, level: 'CRITICAL', treatment: 'mitigar', owner: 'Jefe de Infraestructura', controls: 'A.5.15, A.8.2, A.8.5', resProb: 2, resImpact: 4, status: 'treating', due: d(60), desc: 'Implementar PAM, MFA para cuentas privilegiadas y revisión trimestral de accesos.', date: es },
+        { id: 'R-002', asset: 'Base de datos de clientes', threat: 'Fuga de datos personales (Ley 8968)', vuln: 'Datos sin cifrado en reposo', prob: 3, impact: 5, level: 'HIGH', treatment: 'mitigar', owner: 'DBA', controls: 'A.8.24, A.5.34', resProb: 2, resImpact: 5, status: 'treating', due: d(30), desc: 'Cifrado TDE y enmascaramiento en ambientes de prueba.', date: es },
+        { id: 'R-003', asset: 'Correo corporativo', threat: 'Phishing dirigido', vuln: 'Baja concienciación del personal', prob: 4, impact: 3, level: 'HIGH', treatment: 'mitigar', owner: 'Recursos Humanos', controls: 'A.6.3, A.8.23', resProb: 2, resImpact: 3, status: 'closed', due: d(-10), desc: 'Programa trimestral de concienciación y simulaciones de phishing.', date: es },
+        { id: 'R-004', asset: 'ERP en la nube', threat: 'Interrupción del proveedor', vuln: 'Sin plan de continuidad TIC probado', prob: 2, impact: 4, level: 'MEDIUM', treatment: 'transferir', owner: 'Gerente TI', controls: 'A.5.23, A.5.30', resProb: 2, resImpact: 2, status: 'closed', due: '', desc: 'SLA con penalizaciones y póliza de ciberseguro.', date: es },
+        { id: 'R-005', asset: 'Portátiles del personal', threat: 'Robo o pérdida de equipo', vuln: 'Discos sin cifrar', prob: 3, impact: 3, level: 'MEDIUM', treatment: 'mitigar', owner: 'Soporte TI', controls: 'A.8.1, A.7.9', resProb: null, resImpact: null, status: 'open', due: d(45), desc: 'Despliegue de BitLocker administrado.', date: es },
+        { id: 'R-006', asset: 'Sitio web corporativo', threat: 'Desfiguración', vuln: 'CMS desactualizado', prob: 2, impact: 2, level: 'LOW', treatment: 'aceptar', owner: 'Mercadeo', controls: 'A.8.8', resProb: 2, resImpact: 2, status: 'closed', due: '', desc: 'Riesgo aceptado por la dirección.', date: es }
+      ]);
+
+      const docs = [
+        ['Alcance del SGSI', 'Cláusula 4.3', 'registro', 'approved'], ['Política de seguridad de la información', 'A.5.1 / Cláusula 5.2', 'política', 'approved'],
+        ['Metodología de evaluación de riesgos', 'Cláusula 6.1.2', 'procedimiento', 'approved'], ['Declaración de aplicabilidad (SoA)', 'Cláusula 6.1.3', 'registro', 'review'],
+        ['Plan de tratamiento de riesgos', 'Cláusula 6.1.3', 'plan', 'approved'], ['Objetivos de seguridad de la información', 'Cláusula 6.2', 'registro', 'approved'],
+        ['Evidencia de competencias del personal', 'Cláusula 7.2', 'registro', 'review'], ['Resultados de la evaluación de riesgos', 'Cláusula 8.2', 'informe', 'approved'],
+        ['Programa y resultados de auditoría interna', 'Cláusula 9.2', 'informe', 'pending'], ['Resultados de la revisión por la dirección', 'Cláusula 9.3', 'informe', 'pending'],
+        ['Inventario de activos de información', 'A.5.9', 'registro', 'approved'], ['Política de control de acceso', 'A.5.15', 'política', 'review'],
+        ['Procedimiento de gestión de incidentes', 'A.5.24 / A.5.26', 'procedimiento', 'approved'], ['Plan de continuidad TIC', 'A.5.29 / A.5.30', 'plan', 'pending'],
+        ['Política de copias de seguridad', 'A.8.13', 'política', 'approved'], ['Registros de formación y concienciación', 'A.6.3', 'registro', 'approved']
+      ];
+      const owners = ['CISO', 'Oficial de Cumplimiento', 'Gerente TI', 'Recursos Humanos'];
+      store('iso_evidence', docs.map(([name, ref, type, status], i) => ({ id: 'DOC-' + String(i + 1).padStart(3, '0'), name, ref, type, owner: owners[i % 4], status, review: i % 5 === 0 ? d(-5) : i % 3 === 0 ? d(20) : d(200), date: es })));
+
+      const ans = { 'C4-0': 'ok', 'C4-1': 'ok', 'C4-2': 'obs', 'C4-3': 'ok', 'C5-0': 'ok', 'C5-1': 'ok', 'C5-2': 'ok', 'C5-3': 'obs', 'C6-0': 'ok', 'C6-1': 'nc', 'C6-2': 'ok', 'C6-3': 'ok',
+        'C7-0': 'ok', 'C7-1': 'nc', 'C7-2': 'ok', 'C7-3': 'ok', 'C7-4': 'ok', 'C8-0': 'ok', 'C8-1': 'ok', 'C8-2': 'obs', 'C8-3': 'ok', 'C9-0': 'ok', 'C9-1': 'nc', 'C9-2': 'ok' };
+      Object.assign(ans, {
+        'C6-1_notes': 'El plan de tratamiento no incluye los riesgos R-001 y R-002 ni tiene aprobación formal de los dueños del riesgo.', 'C6-1_sev': 'major', 'C6-1_owner': 'CISO', 'C6-1_due': d(-3), 'C6-1_cap': 'progress', 'C6-1_action': 'Actualizar el plan y obtener la aceptación del riesgo residual.',
+        'C7-1_notes': 'No hay registros de formación para 4 de 12 administradores de sistemas.', 'C7-1_sev': 'minor', 'C7-1_owner': 'Recursos Humanos', 'C7-1_due': d(25), 'C7-1_cap': 'open',
+        'C9-1_notes': 'El programa de auditoría 2026 no cubre los procesos de TI tercerizados.', 'C9-1_sev': 'minor', 'C9-1_owner': 'Oficial de Cumplimiento', 'C9-1_due': d(40), 'C9-1_cap': 'open',
+        'C4-2_notes': 'El análisis de contexto no se ha actualizado desde 2024.'
+      });
+      store('iso_audit_data', ans);
+      store('iso_audit_meta', { scope: 'Cafetalera Demo S.A. — Operaciones TI', auditor: 'Auditor interno', date: isoToday(), criteria: 'ISO/IEC 27001:2022' });
+      store('iso_findings', []);
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>

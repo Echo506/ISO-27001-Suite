@@ -1,126 +1,37 @@
-# ISO-27001-Suite
+# ISO/IEC 27001:2022 Suite
 
-> A simple, web-based toolkit to practice and perform ISO/IEC 27001 gap analysis and maturity assessments.
+Herramienta web para gestionar un Sistema de Gestión de Seguridad de la Información (SGSI) conforme a ISO/IEC 27001:2022. Funciona por completo en el navegador: no requiere instalación ni servidor, y los datos nunca salen del equipo del usuario.
 
----
+## Módulos
 
-## 🚀 Quick start
+| Módulo | Qué hace | Referencia |
+|---|---|---|
+| **Panel del SGSI** | Índice de preparación para la certificación, acciones prioritarias, cumplimiento por dominio, riesgos principales y hoja de ruta | — |
+| **Análisis de brechas** | Evalúa los 93 controles del Anexo A, registra evidencia y responsable, y calcula el cumplimiento por dominio | Anexo A |
+| **Gestión de riesgos** | Registro de riesgos con mapa de calor 5×5, riesgo inherente y residual, apetito de riesgo y vínculo con los controles | Cláusulas 6.1.2 y 6.1.3 · ISO/IEC 27005 |
+| **Auditoría interna** | Lista de verificación de las cláusulas 4 a 10, hallazgos con severidad y plan de acciones correctivas | Cláusulas 9.2 y 10.2 |
+| **Gestión de evidencias** | Información documentada obligatoria, estados de aprobación y fechas de revisión | Cláusula 7.5 |
 
-- ✅ No backend, no installation.
-- ✅ Works directly in your browser.
-- ✅ Great for learning ISO 27001 and doing quick self-assessments.
+## Funciones
 
-```bash
-# Clone the repo
-git clone https://github.com/Echo506/ISO-27001-Suite.git
+- Datos de demostración de una organización ficticia, para explorar la suite en segundos.
+- Exportación a CSV y JSON, importación desde JSON y respaldo completo de la suite.
+- Informes listos para imprimir o guardar como PDF.
+- Los módulos comparten datos: el estado de cada control aparece en los riesgos y en las evidencias que lo mencionan.
 
-cd ISO-27001-Suite
+## Uso
 
-# Open the main tool in your browser (double-click in your file explorer)
-gap-analysis.html
+Abre `index.html` en el navegador, o publícala con GitHub Pages: *Settings → Pages → Deploy from a branch → main / root*.
+
+## Estructura
+
+```
+index.html
+modules/
+  gap-analysis.html
+  risk-management.html
+  audit.html
+  evidence.html
 ```
 
----
-
-## 🧩 What is this project?
-
-ISO-27001-Suite is a **lightweight toolkit** focused on helping you understand where you stand against ISO/IEC 27001 and what needs to improve.
-
-You can use it to:
-
-- Capture ISO 27001 requirements and controls.
-- Record your current implementation level and evidence.
-- Visualize gaps and build a remediation plan.
-
-It is intentionally simple: everything runs in the browser so you can use it for learning, labs, or small internal assessments.
-
----
-
-## 🛠 Tech stack
-
-| Area     | What is used                  |
-|----------|-------------------------------|
-| Frontend | HTML, CSS, JavaScript         |
-| Storage  | Browser-based / file export   |
-| Platform | 100% client-side, no server   |
-
-Planned ideas:
-
-- JSON/CSV import and export.
-- Simple charts to visualize maturity.
-- Predefined sample datasets to practice.
-
----
-
-## 👥 Who is this for?
-
-This project is designed for:
-
-- Security analysts and IT admins doing quick ISO 27001 self-checks.
-- Students and juniors learning about ISO 27001 and ISMS basics.
-- Consultants who want a lightweight, no-friction tool for workshops.
-
-You don't need to be an ISO 27001 expert to start using it.
-
----
-
-## 📌 Main features
-
-- Gap analysis view for ISO 27001 requirements and controls.
-- Fields for:
-  - Control / requirement ID and description.
-  - Implementation level (e.g., 1–5).
-  - Evidence and comments.
-- Basic summary of gaps to support your remediation plan.
-
-> 🔎 Tip: You can start with fictional companies (lab scenarios) to practice before working on a real environment.
-
----
-
-## 📚 How to use it (step by step)
-
-1. **Download or clone** this repository.
-2. **Open** `gap-analysis.html` in your browser.
-3. **Enter your data**:
-   - Organization name and scope.
-   - Controls / requirements you want to assess.
-   - Current implementation level and evidence.
-4. **Review the results**:
-   - Identify low scores (biggest gaps).
-   - Decide which actions you need to take first.
-5. **Export or copy** your results to your own documentation or reports.
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! You can help by:
-
-- Improving the UX/UI of the gap analysis screen.
-- Expanding the control list or adding presets (e.g., sample organizations).
-- Adding documentation, examples or translations (English / Spanish).
-
-How to contribute:
-
-1. Fork this repository.
-2. Create a feature branch: `git checkout -b feature/my-improvement`.
-3. Commit your changes and push the branch.
-4. Open a Pull Request explaining what you changed and why.
-
----
-
-## 🌍 Language
-
-- Primary language: **English**
-- Contributions in **Spanish** are also welcome (for docs, examples, etc.).
-
----
-
-## ⚠️ Disclaimer
-
-This project is for **educational and internal use**.
-It does not replace a formal ISO/IEC 27001 implementation or certification audit.
-
-Always consult the official standard and, where needed, a qualified consultant or auditor.
-
-
+Autor: Wilfrido Pérez Romero · ISO/IEC 27001:2022 Lead Auditor

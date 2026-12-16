@@ -127,4 +127,4 @@ Always consult the official standard and, where needed, a qualified consultant o
 
 ## 📄 License
 
-This project is shared under the [MIT License](LICENSE).
+This project is shared under the (LICENSE).

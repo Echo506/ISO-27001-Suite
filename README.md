@@ -123,8 +123,4 @@ It does not replace a formal ISO/IEC 27001 implementation or certification audit
 
 Always consult the official standard and, where needed, a qualified consultant or auditor.
 
----
 
-## 📄 License
-
-This project is shared under the (LICENSE).

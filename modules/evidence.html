@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Evidencias — ISO/IEC 27001:2022</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+  <style>
+    :root {
+      --bg: #0b1020; --bg2: #121a2e; --bg3: #18223b; --border: #243154;
+      --text: #e8ecf5; --text2: #b4bdd3; --text3: #7a86a3;
+      --blue: #5b9dff; --blue-dim: rgba(91,157,255,.14);
+      --green: #3ecf8e; --green-dim: rgba(62,207,142,.14);
+      --amber: #f5b544; --amber-dim: rgba(245,181,68,.14);
+      --coral: #ff6b6b; --coral-dim: rgba(255,107,107,.14);
+      --purple: #a78bfa; --purple-dim: rgba(167,139,250,.14);
+      --gray: #8b95ad; --gray-dim: rgba(139,149,173,.14);
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'IBM Plex Sans', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
+    .mono { font-family: 'IBM Plex Mono', monospace; }
+
+    nav { display: flex; align-items: center; justify-content: space-between; padding: 0 28px; height: 60px; background: var(--bg2); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+    .nav-brand { display: flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; font-weight: 600; font-size: 15px; }
+    .nav-brand i { color: var(--blue); font-size: 22px; }
+    .nav-brand span { color: var(--blue); }
+    .nav-links { display: flex; gap: 4px; }
+    .nav-links a { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 8px; color: var(--text2); text-decoration: none; font-size: 13px; }
+    .nav-links a:hover { background: var(--bg3); color: var(--text); }
+    .nav-links a.active { background: var(--blue-dim); color: var(--blue); }
+
+    main { max-width: 1240px; margin: 0 auto; padding: 28px; }
+    .page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+    .eyebrow { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); font-weight: 600; }
+    h1 { font-size: 26px; font-weight: 600; margin: 4px 0; }
+    .subtitle { color: var(--text3); font-size: 13px; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg2); color: var(--text2); font: inherit; font-size: 13px; cursor: pointer; transition: .15s; white-space: nowrap; }
+    .btn:hover { border-color: var(--blue); color: var(--text); }
+    .btn.primary { background: var(--blue); border-color: var(--blue); color: #0b1020; font-weight: 500; }
+    .btn.primary:hover { filter: brightness(1.1); }
+
+    .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    .card-title { font-size: 13px; font-weight: 600; color: var(--text2); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .card-title i { color: var(--blue); }
+
+    /* Indicadores */
+    .kpis { display: grid; grid-template-columns: 1.3fr repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; position: relative; overflow: hidden; }
+    .kpi::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent, var(--blue)); }
+    .kpi-val { font-family: 'IBM Plex Mono', monospace; font-size: 28px; font-weight: 500; line-height: 1.1; }
+    .kpi-lbl { font-size: 12px; color: var(--text3); margin-top: 4px; }
+    .kpi.score { display: flex; align-items: center; gap: 16px; }
+    .ring { position: relative; width: 74px; height: 74px; flex-shrink: 0; }
+    .ring svg { transform: rotate(-90deg); }
+    .ring .v { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 17px; font-weight: 500; }
+
+    /* Panel superior */
+    .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .type-bars { display: flex; flex-direction: column; gap: 12px; }
+    .tbar-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; color: var(--text2); }
+    .tbar-head .mono { color: var(--text); }
+    .stack { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--bg3); }
+    .stack div { height: 100%; transition: width .4s; }
+    .legend { display: flex; gap: 16px; margin-top: 14px; font-size: 12px; color: var(--text3); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 9px; height: 9px; border-radius: 3px; }
+
+    /* Formulario */
+    .form-grid { display: grid; grid-template-columns: 2fr 1.3fr 1fr 1fr 1fr 1fr auto; gap: 10px; align-items: end; }
+    .field label { display: block; font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+    input, select { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 9px 11px; font: inherit; font-size: 13px; }
+    input:focus, select:focus { outline: none; border-color: var(--blue); }
+    input[type=date] { color-scheme: dark; }
+    .form-msg { font-size: 12px; color: var(--coral); margin-top: 8px; min-height: 16px; }
+
+    /* Barra de filtros */
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 20px 0 12px; }
+    .search { flex: 1; min-width: 220px; position: relative; }
+    .search i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text3); }
+    .search input { padding-left: 36px; background: var(--bg2); }
+    .toolbar select { width: auto; background: var(--bg2); }
+    .view-toggle { display: inline-flex; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 3px; }
+    .view-toggle button { background: none; border: none; color: var(--text3); padding: 5px 9px; border-radius: 6px; cursor: pointer; font-size: 16px; display: flex; }
+    .view-toggle button.on { background: var(--blue-dim); color: var(--blue); }
+    .count { font-size: 12px; color: var(--text3); margin-bottom: 10px; }
+
+    /* Tarjetas */
+    .doc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .doc-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; transition: .15s; position: relative; }
+    .doc-card:hover { border-color: #33426b; transform: translateY(-1px); }
+    .doc-card::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--st); }
+    .doc-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+    .doc-icon { width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .doc-id { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--text3); }
+    .doc-name { font-size: 14px; font-weight: 500; color: var(--text); line-height: 1.35; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip { font-size: 11px; padding: 2px 8px; border-radius: 20px; background: var(--bg3); color: var(--text2); display: inline-flex; align-items: center; gap: 4px; }
+    .chip.ref { font-family: 'IBM Plex Mono', monospace; color: var(--blue); background: var(--blue-dim); }
+    .chip.warn { color: var(--coral); background: var(--coral-dim); }
+    .chip.ok { color: var(--green); background: var(--green-dim); }
+    .chip.mid { color: var(--amber); background: var(--amber-dim); }
+    .doc-meta { font-size: 12px; color: var(--text3); display: grid; gap: 4px; margin-bottom: 12px; }
+    .doc-meta i { font-size: 13px; margin-right: 4px; }
+    .doc-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
+    .status-select { width: auto; font-size: 11.5px; padding: 5px 10px; border-radius: 20px; border: none; cursor: pointer; font-weight: 500; }
+    .status-select.approved { background: var(--green-dim); color: var(--green); }
+    .status-select.review { background: var(--amber-dim); color: var(--amber); }
+    .status-select.pending { background: var(--coral-dim); color: var(--coral); }
+    .icon-btn { background: none; border: none; color: var(--text3); cursor: pointer; padding: 4px; font-size: 16px; display: flex; }
+    .icon-btn:hover { color: var(--coral); }
+
+    /* Tabla */
+    .table-wrap { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); overflow: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text3); font-weight: 600; padding: 11px 14px; background: var(--bg3); border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text2); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    td.name { color: var(--text); font-weight: 500; }
+
+    .empty { text-align: center; padding: 48px 20px; color: var(--text3); border: 1px dashed var(--border); border-radius: var(--radius); }
+    .empty i { font-size: 30px; display: block; margin-bottom: 8px; }
+    footer { text-align: center; color: var(--text3); font-size: 11px; padding: 24px 0 8px; }
+
+    @media (max-width: 1100px) { .form-grid { grid-template-columns: 1fr 1fr 1fr; } }
+    @media (max-width: 900px) {
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .kpi.score { grid-column: span 2; }
+      .panels { grid-template-columns: 1fr; }
+      .nav-links span { display: none; }
+      .form-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media print {
+      :root { --bg: #fff; --bg2: #fff; --bg3: #f3f5f9; --border: #d9dee8; --text: #111827; --text2: #374151; --text3: #6b7280; }
+      nav, .toolbar, .header-actions, #add-card, .icon-btn, .no-print { display: none !important; }
+      main { padding: 0; max-width: none; }
+      .card, .kpi, .doc-card, tr { break-inside: avoid; }
+      body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="nav-brand" href="../index.html"><i class="ti ti-shield-lock"></i>ISO <span>27001</span></a>
+    <div class="nav-links">
+      <a href="../index.html"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span></a>
+      <a href="gap-analysis.html"><i class="ti ti-chart-dots"></i><span>Gap Analysis</span></a>
+      <a href="risk-management.html"><i class="ti ti-alert-triangle"></i><span>Riesgos</span></a>
+      <a href="audit.html"><i class="ti ti-clipboard-check"></i><span>Auditoría</span></a>
+      <a href="evidence.html" class="active"><i class="ti ti-folder-check"></i><span>Evidencias</span></a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="page-header">
+      <div>
+        <div class="eyebrow">ISO/IEC 27001:2022 · Información documentada</div>
+        <h1>Gestión de evidencias</h1>
+        <div class="subtitle">Administra los documentos obligatorios del SGSI, su estado de aprobación y el control al que respaldan.</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn" onclick="loadDefaults()"><i class="ti ti-template"></i>Plantilla ISO 27001</button>
+        <button class="btn primary" onclick="window.print()"><i class="ti ti-file-type-pdf"></i>Reporte PDF</button>
+      </div>
+    </div>
+
+    <!-- Indicadores -->
+    <section class="kpis" id="kpis"></section>
+
+    <!-- Paneles -->
+    <section class="panels">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-category"></i>Estado por tipo de documento</div>
+        <div class="type-bars" id="type-bars"></div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--green)"></i>Aprobado</span>
+          <span><i class="dot" style="background:var(--amber)"></i>En revisión</span>
+          <span><i class="dot" style="background:var(--coral)"></i>Pendiente</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-calendar-due"></i>Próximas revisiones</div>
+        <div id="upcoming"></div>
+      </div>
+    </section>
+
+    <!-- Alta -->
+    <section class="card" id="add-card">
+      <div class="card-title"><i class="ti ti-file-plus"></i>Agregar evidencia o documento</div>
+      <div class="form-grid">
+        <div class="field"><label>Nombre del documento</label><input id="e-name" placeholder="Ej.: Política de control de acceso"></div>
+        <div class="field"><label>Referencia (control o cláusula)</label><input id="e-ref" placeholder="Ej.: A.5.15 / Cláusula 6.1"></div>
+        <div class="field"><label>Tipo</label>
+          <select id="e-type"></select></div>
+        <div class="field"><label>Responsable</label><input id="e-owner" placeholder="Nombre"></div>
+        <div class="field"><label>Estado</label>
+          <select id="e-status"><option value="pending">Pendiente</option><option value="review">En revisión</option><option value="approved">Aprobado</option></select></div>
+        <div class="field"><label>Próxima revisión</label><input type="date" id="e-review"></div>
+        <button class="btn primary" onclick="addEvidence()"><i class="ti ti-plus"></i>Agregar</button>
+      </div>
+      <div class="form-msg" id="form-msg"></div>
+    </section>
+
+    <!-- Filtros -->
+    <div class="toolbar">
+      <div class="search"><i class="ti ti-search"></i><input id="q" placeholder="Buscar por nombre, referencia o responsable…" oninput="renderDocs()"></div>
+      <select id="f-status" onchange="renderDocs()">
+        <option value="all">Todos los estados</option><option value="pending">Pendiente</option><option value="review">En revisión</option><option value="approved">Aprobado</option>
+      </select>
+      <select id="f-type" onchange="renderDocs()"></select>
+      <div class="view-toggle">
+        <button id="v-grid" class="on" onclick="setView('grid')" title="Tarjetas"><i class="ti ti-layout-grid"></i></button>
+        <button id="v-table" onclick="setView('table')" title="Tabla"><i class="ti ti-table"></i></button>
+      </div>
+      <button class="btn" onclick="exportCSV()"><i class="ti ti-file-spreadsheet"></i>CSV</button>
+      <button class="btn" onclick="exportJSON()"><i class="ti ti-download"></i>JSON</button>
+      <button class="btn" onclick="document.getElementById('import-file').click()"><i class="ti ti-upload"></i>Importar</button>
+      <input type="file" id="import-file" accept="application/json" style="display:none" onchange="importJSON(event)">
+    </div>
+    <div class="count no-print" id="count"></div>
+
+    <div id="docs"></div>
+
+    <footer>ISO/IEC 27001:2022 Evidence Manager · Los datos se guardan solo en este navegador.</footer>
+  </main>
+
+  <script>
+    const TYPES = {
+      'política':      { label: 'Política',      icon: 'ti-file-text',  color: 'var(--blue)',   dim: 'var(--blue-dim)' },
+      'procedimiento': { label: 'Procedimiento', icon: 'ti-list-check', color: 'var(--purple)', dim: 'var(--purple-dim)' },
+      'registro':      { label: 'Registro',      icon: 'ti-clipboard',  color: 'var(--green)',  dim: 'var(--green-dim)' },
+      'plan':          { label: 'Plan',          icon: 'ti-calendar',   color: 'var(--amber)',  dim: 'var(--amber-dim)' },
+      'informe':       { label: 'Informe',       icon: 'ti-chart-bar',  color: 'var(--coral)',  dim: 'var(--coral-dim)' },
+      'otro':          { label: 'Otro',          icon: 'ti-file',       color: 'var(--gray)',   dim: 'var(--gray-dim)' }
+    };
+    const STATUS = {
+      approved: { label: 'Aprobado',    color: 'var(--green)' },
+      review:   { label: 'En revisión', color: 'var(--amber)' },
+      pending:  { label: 'Pendiente',   color: 'var(--coral)' }
+    };
+    const GAP_LABELS = { full: 'Completo', partial: 'Parcial', none: 'Inexistente', na: 'N/A' };
+    const GAP_CHIP = { full: 'ok', partial: 'mid', none: 'warn', na: '' };
+
+    // Almacenamiento (misma clave y formato que la versión anterior)
+    function load(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; } }
+    function store(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} }
+
+    let evidence = load('iso_evidence', []);
+    const gapData = load('iso_gap_data', {});   // estados del análisis de brechas
+    let view = load('iso_evidence_view', 'grid');
+
+    function nextId() {
+      const max = evidence.reduce((m, e) => Math.max(m, parseInt(String(e.id).replace(/\D/g, '')) || 0), 0);
+      return 'DOC-' + String(max + 1).padStart(3, '0');
+    }
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const today = () => new Date().toLocaleDateString('es-CR');
+    const isoToday = () => new Date().toISOString().slice(0, 10);
+
+    function save() { store('iso_evidence', evidence); renderAll(); }
+
+    function fillTypeSelects() {
+      const opts = Object.entries(TYPES).map(([k, t]) => `<option value="${k}">${t.label}</option>`).join('');
+      document.getElementById('e-type').innerHTML = opts;
+      document.getElementById('f-type').innerHTML = '<option value="all">Todos los tipos</option>' + opts;
+    }
+
+    function addEvidence() {
+      const name = document.getElementById('e-name').value.trim();
+      const msg = document.getElementById('form-msg');
+      if (!name) { msg.textContent = 'Ingresa el nombre del documento.'; document.getElementById('e-name').focus(); return; }
+      msg.textContent = '';
+      evidence.push({
+        id: nextId(), name,
+        ref: document.getElementById('e-ref').value.trim() || '—',
+        type: document.getElementById('e-type').value,
+        owner: document.getElementById('e-owner').value.trim() || '—',
+        status: document.getElementById('e-status').value,
+        review: document.getElementById('e-review').value || '',
+        date: today()
+      });
+      ['e-name', 'e-ref', 'e-owner', 'e-review'].forEach(id => document.getElementById(id).value = '');
+      save();
+    }
+
+    function updateStatus(id, status) {
+      const ev = evidence.find(e => e.id === id);
+      if (ev) { ev.status = status; ev.date = today(); save(); }
+    }
+    function updateReview(id, value) {
+      const ev = evidence.find(e => e.id === id);
+      if (ev) { ev.review = value; save(); }
+    }
+    function deleteDoc(id) {
+      const ev = evidence.find(e => e.id === id);
+      if (!ev || !confirm(`¿Eliminar "${ev.name}"?`)) return;
+      evidence = evidence.filter(e => e.id !== id);
+      save();
+    }
+
+    // Controles del Anexo A referenciados en el documento (para cruzar con el gap analysis)
+    function linkedControls(ref) { return (String(ref).match(/A\.\d+\.\d+/g) || []); }
+
+    function reviewChip(e) {
+      if (!e.review) return '';
+      const days = Math.round((new Date(e.review) - new Date(isoToday())) / 86400000);
+      const d = new Date(e.review + 'T00:00').toLocaleDateString('es-CR');
+      if (days < 0) return `<span class="chip warn"><i class="ti ti-alert-circle"></i>Revisión vencida · ${d}</span>`;
+      if (days <= 30) return `<span class="chip mid"><i class="ti ti-clock"></i>Revisar en ${days} d</span>`;
+      return `<span class="chip"><i class="ti ti-calendar-event"></i>Revisión ${d}</span>`;
+    }
+
+    function gapChips(ref) {
+      return linkedControls(ref).map(c => {
+        const st = gapData[c];
+        if (!st) return '';
+        return `<span class="chip ${GAP_CHIP[st]}" title="Estado del control en el análisis de brechas"><i class="ti ti-link"></i>${c}: ${GAP_LABELS[st]}</span>`;
+      }).join('');
+    }
+
+    function renderKPIs() {
+      const total = evidence.length;
+      const c = { approved: 0, review: 0, pending: 0 };
+      evidence.forEach(e => c[e.status] = (c[e.status] || 0) + 1);
+      const overdue = evidence.filter(e => e.review && e.review < isoToday()).length;
+      const pct = total ? Math.round((c.approved / total) * 100) : 0;
+      const r = 30, circ = 2 * Math.PI * r, len = (pct / 100) * circ;
+      document.getElementById('kpis').innerHTML = `
+        <div class="kpi score" style="--accent:var(--blue)">
+          <div class="ring"><svg width="74" height="74" viewBox="0 0 74 74">
+            <circle cx="37" cy="37" r="${r}" fill="none" stroke="var(--bg3)" stroke-width="8"/>
+            <circle cx="37" cy="37" r="${r}" fill="none" stroke="var(--green)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${len} ${circ}"/>
+          </svg><div class="v">${pct}%</div></div>
+          <div><div class="kpi-val" style="font-size:22px">${c.approved}/${total}</div><div class="kpi-lbl">Documentación aprobada</div></div>
+        </div>
+        <div class="kpi" style="--accent:var(--green)"><div class="kpi-val" style="color:var(--green)">${c.approved}</div><div class="kpi-lbl">Aprobados</div></div>
+        <div class="kpi" style="--accent:var(--amber)"><div class="kpi-val" style="color:var(--amber)">${c.review}</div><div class="kpi-lbl">En revisión</div></div>
+        <div class="kpi" style="--accent:var(--coral)"><div class="kpi-val" style="color:var(--coral)">${c.pending}</div><div class="kpi-lbl">Pendientes</div></div>
+        <div class="kpi" style="--accent:${overdue ? 'var(--coral)' : 'var(--gray)'}"><div class="kpi-val" style="color:${overdue ? 'var(--coral)' : 'var(--text)'}">${overdue}</div><div class="kpi-lbl">Revisiones vencidas</div></div>`;
+    }
+
+    function renderPanels() {
+      const bars = Object.entries(TYPES).map(([k, t]) => {
+        const list = evidence.filter(e => e.type === k);
+        if (!list.length) return '';
+        const n = list.length, cnt = s => list.filter(e => e.status === s).length;
+        const seg = s => `<div style="width:${(cnt(s) / n) * 100}%;background:${STATUS[s].color}" title="${STATUS[s].label}: ${cnt(s)}"></div>`;
+        return `<div><div class="tbar-head"><span><i class="ti ${t.icon}" style="color:${t.color}"></i> ${t.label}</span><span class="mono">${cnt('approved')}/${n}</span></div>
+          <div class="stack">${seg('approved')}${seg('review')}${seg('pending')}</div></div>`;
+      }).join('');
+      document.getElementById('type-bars').innerHTML = bars || '<div class="subtitle">Aún no hay documentos.</div>';
+
+      const upcoming = evidence.filter(e => e.review).sort((a, b) => a.review.localeCompare(b.review)).slice(0, 5);
+      document.getElementById('upcoming').innerHTML = upcoming.length
+        ? upcoming.map(e => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+            <span style="font-size:13px;color:var(--text)">${esc(e.name)} <span class="mono" style="color:var(--text3);font-size:11px">${esc(e.id)}</span></span>${reviewChip(e)}</div>`).join('')
+        : '<div class="subtitle">Asigna una fecha de próxima revisión a tus documentos para verlos aquí.</div>';
+    }
+
+    function filtered() {
+      const sf = document.getElementById('f-status').value;
+      const tf = document.getElementById('f-type').value;
+      const q = document.getElementById('q').value.trim().toLowerCase();
+      return evidence.filter(e => (sf === 'all' || e.status === sf) && (tf === 'all' || e.type === tf)
+        && (!q || [e.name, e.ref, e.owner, e.id].join(' ').toLowerCase().includes(q)));
+    }
+
+    function statusSelect(e) {
+      return `<select class="status-select ${e.status}" onchange="updateStatus('${e.id}', this.value)">
+        ${Object.entries(STATUS).map(([k, s]) => `<option value="${k}" ${e.status === k ? 'selected' : ''}>${s.label}</option>`).join('')}</select>`;
+    }
+
+    function renderDocs() {
+      const list = filtered();
+      document.getElementById('count').textContent = evidence.length ? `Mostrando ${list.length} de ${evidence.length} documentos` : '';
+      const box = document.getElementById('docs');
+      if (!list.length) {
+        box.innerHTML = `<div class="empty"><i class="ti ti-folder-open"></i>${evidence.length ? 'Sin resultados para estos filtros.' : 'Sin documentos. Agrega uno o carga la plantilla de documentos obligatorios de ISO 27001.'}</div>`;
+        return;
+      }
+      if (view === 'table') {
+        box.innerHTML = `<div class="table-wrap"><table>
+          <thead><tr><th>ID</th><th>Documento</th><th>Referencia</th><th>Tipo</th><th>Responsable</th><th>Próxima revisión</th><th>Estado</th><th></th></tr></thead>
+          <tbody>${list.map(e => {
+            const t = TYPES[e.type] || TYPES['otro'];
+            return `<tr>
+              <td class="mono" style="color:var(--text3)">${esc(e.id)}</td>
+              <td class="name">${esc(e.name)}</td>
+              <td class="mono" style="color:var(--blue)">${esc(e.ref)}</td>
+              <td><i class="ti ${t.icon}" style="color:${t.color}"></i> ${t.label}</td>
+              <td>${esc(e.owner)}</td>
+              <td><input type="date" value="${esc(e.review)}" onchange="updateReview('${e.id}', this.value)" style="width:150px;padding:5px 8px"></td>
+              <td>${statusSelect(e)}</td>
+              <td><button class="icon-btn" onclick="deleteDoc('${e.id}')" title="Eliminar"><i class="ti ti-trash"></i></button></td>
+            </tr>`; }).join('')}</tbody></table></div>`;
+        return;
+      }
+      box.innerHTML = `<div class="doc-grid">${list.map(e => {
+        const t = TYPES[e.type] || TYPES['otro'];
+        return `<div class="doc-card" style="--st:${(STATUS[e.status] || STATUS.pending).color}">
+          <div class="doc-top">
+            <div class="doc-icon" style="background:${t.dim};color:${t.color}"><i class="ti ${t.icon}"></i></div>
+            <div><div class="doc-id">${esc(e.id)} · ${t.label}</div><div class="doc-name">${esc(e.name)}</div></div>
+          </div>
+          <div class="chips"><span class="chip ref">${esc(e.ref)}</span>${gapChips(e.ref)}${reviewChip(e)}</div>
+          <div class="doc-meta">
+            <span><i class="ti ti-user"></i>${esc(e.owner)}</span>
+            <span><i class="ti ti-history"></i>Actualizado ${esc(e.date)}</span>
+          </div>
+          <div class="doc-footer">${statusSelect(e)}
+            <span style="display:flex;gap:2px;align-items:center">
+              <input type="date" value="${esc(e.review)}" onchange="updateReview('${e.id}', this.value)" title="Próxima revisión" style="width:132px;padding:4px 6px;font-size:11.5px">
+              <button class="icon-btn" onclick="deleteDoc('${e.id}')" title="Eliminar"><i class="ti ti-trash"></i></button>
+            </span>
+          </div>
+        </div>`; }).join('')}</div>`;
+    }
+
+    function setView(v) {
+      view = v; store('iso_evidence_view', v);
+      document.getElementById('v-grid').classList.toggle('on', v === 'grid');
+      document.getElementById('v-table').classList.toggle('on', v === 'table');
+      renderDocs();
+    }
+
+    function renderAll() { renderKPIs(); renderPanels(); renderDocs(); }
+
+    // Exportar / importar
+    function download(content, name, type) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content], { type }));
+      a.download = name; a.click(); URL.revokeObjectURL(a.href);
+    }
+    const csvq = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    function exportCSV() {
+      let csv = '﻿ID,Nombre,Referencia,Tipo,Responsable,Estado,Próxima revisión,Última actualización\n';
+      evidence.forEach(e => csv += [e.id, e.name, e.ref, (TYPES[e.type] || TYPES.otro).label, e.owner, (STATUS[e.status] || {}).label, e.review, e.date].map(csvq).join(',') + '\n');
+      download(csv, 'evidencias-iso27001.csv', 'text/csv;charset=utf-8');
+    }
+    function exportJSON() {
+      download(JSON.stringify({ tool: 'ISO-27001-Suite', module: 'evidence', version: 2, exported: new Date().toISOString(), evidence }, null, 2), 'evidencias-iso27001.json', 'application/json');
+    }
+    function importJSON(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          const list = Array.isArray(data) ? data : data.evidence;
+          if (!Array.isArray(list)) throw new Error();
+          evidence = list.filter(e => e && e.name).map(e => ({
+            id: e.id || '', name: e.name, ref: e.ref || '—', type: TYPES[e.type] ? e.type : 'otro',
+            owner: e.owner || '—', status: STATUS[e.status] ? e.status : 'pending', review: e.review || '', date: e.date || today()
+          }));
+          evidence.forEach(e => { if (!e.id) e.id = nextId(); });
+          save();
+        } catch (e) { document.getElementById('count').textContent = 'El archivo no es un JSON válido de esta herramienta.'; }
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
+    }
+
+    function loadDefaults() {
+      const defaults = [
+        {name:'Alcance del SGSI',ref:'Cláusula 4.3',type:'registro'},
+        {name:'Política de seguridad de la información',ref:'A.5.1 / Cláusula 5.2',type:'política'},
+        {name:'Metodología de evaluación de riesgos',ref:'Cláusula 6.1.2',type:'procedimiento'},
+        {name:'Declaración de aplicabilidad (SoA)',ref:'Cláusula 6.1.3',type:'registro'},
+        {name:'Plan de tratamiento de riesgos',ref:'Cláusula 6.1.3',type:'plan'},
+        {name:'Objetivos de seguridad de la información',ref:'Cláusula 6.2',type:'registro'},
+        {name:'Evidencia de competencias del personal',ref:'Cláusula 7.2',type:'registro'},
+        {name:'Resultados de la evaluación de riesgos',ref:'Cláusula 8.2',type:'informe'},
+        {name:'Resultados del tratamiento de riesgos',ref:'Cláusula 8.3',type:'informe'},
+        {name:'Resultados de seguimiento y medición',ref:'Cláusula 9.1',type:'informe'},
+        {name:'Programa y resultados de auditoría interna',ref:'Cláusula 9.2',type:'informe'},
+        {name:'Resultados de la revisión por la dirección',ref:'Cláusula 9.3',type:'informe'},
+        {name:'No conformidades y acciones correctivas',ref:'Cláusula 10.2',type:'registro'},
+        {name:'Inventario de activos de información',ref:'A.5.9',type:'registro'},
+        {name:'Política de uso aceptable',ref:'A.5.10',type:'política'},
+        {name:'Política de clasificación de la información',ref:'A.5.12',type:'política'},
+        {name:'Política de control de acceso',ref:'A.5.15',type:'política'},
+        {name:'Procedimiento de gestión de incidentes',ref:'A.5.24 / A.5.26',type:'procedimiento'},
+        {name:'Plan de continuidad TIC',ref:'A.5.29 / A.5.30',type:'plan'},
+        {name:'Requisitos legales, reglamentarios y contractuales',ref:'A.5.31',type:'registro'},
+        {name:'Procedimientos de operación documentados',ref:'A.5.37',type:'procedimiento'},
+        {name:'Registros de formación y concienciación',ref:'A.6.3',type:'registro'},
+        {name:'Política de trabajo remoto y dispositivos',ref:'A.6.7 / A.8.1',type:'política'},
+        {name:'Política de copias de seguridad',ref:'A.8.13',type:'política'},
+        {name:'Registros de eventos (logs)',ref:'A.8.15',type:'registro'},
+      ];
+      const existing = new Set(evidence.map(e => e.name.toLowerCase()));
+      const toAdd = defaults.filter(d => !existing.has(d.name.toLowerCase()));
+      if (!toAdd.length) { document.getElementById('count').textContent = 'La plantilla ya está cargada.'; return; }
+      toAdd.forEach(d => evidence.push({ id: nextId(), ...d, owner: 'Por asignar', status: 'pending', review: '', date: today() }));
+      save();
+      document.getElementById('count').textContent = `Se agregaron ${toAdd.length} documentos de la plantilla.`;
+    }
+
+    fillTypeSelects();
+    setView(view);
+    renderAll();
+  </script>
+</body>
+</html>

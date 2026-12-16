@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gap Analysis — ISO/IEC 27001:2022</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+  <style>
+    :root {
+      --bg: #0b1020; --bg2: #121a2e; --bg3: #18223b; --border: #243154;
+      --text: #e8ecf5; --text2: #b4bdd3; --text3: #7a86a3;
+      --blue: #5b9dff; --blue-dim: rgba(91,157,255,.14);
+      --green: #3ecf8e; --green-dim: rgba(62,207,142,.14);
+      --amber: #f5b544; --amber-dim: rgba(245,181,68,.14);
+      --coral: #ff6b6b; --coral-dim: rgba(255,107,107,.14);
+      --gray: #8b95ad; --gray-dim: rgba(139,149,173,.14);
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'IBM Plex Sans', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
+    .mono { font-family: 'IBM Plex Mono', monospace; }
+
+    /* Navegación */
+    nav { display: flex; align-items: center; justify-content: space-between; padding: 0 28px; height: 60px; background: var(--bg2); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+    .nav-brand { display: flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; font-weight: 600; font-size: 15px; }
+    .nav-brand i { color: var(--blue); font-size: 22px; }
+    .nav-brand span { color: var(--blue); }
+    .nav-links { display: flex; gap: 4px; }
+    .nav-links a { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 8px; color: var(--text2); text-decoration: none; font-size: 13px; }
+    .nav-links a:hover { background: var(--bg3); color: var(--text); }
+    .nav-links a.active { background: var(--blue-dim); color: var(--blue); }
+
+    main { max-width: 1240px; margin: 0 auto; padding: 28px; }
+
+    /* Encabezado */
+    .page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+    .eyebrow { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); font-weight: 600; }
+    h1 { font-size: 26px; font-weight: 600; margin: 4px 0; }
+    .subtitle { color: var(--text3); font-size: 13px; }
+    .header-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+    .org-input { background: var(--bg2); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 8px 12px; font: inherit; font-size: 13px; width: 220px; }
+
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg2); color: var(--text2); font: inherit; font-size: 13px; cursor: pointer; transition: .15s; }
+    .btn:hover { border-color: var(--blue); color: var(--text); }
+    .btn.primary { background: var(--blue); border-color: var(--blue); color: #0b1020; font-weight: 500; }
+    .btn.primary:hover { filter: brightness(1.1); }
+    .btn.danger:hover { border-color: var(--coral); color: var(--coral); }
+
+    .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    .card-title { font-size: 13px; font-weight: 600; color: var(--text2); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .card-title i { color: var(--blue); }
+
+    /* Indicadores */
+    .kpis { display: grid; grid-template-columns: 1.3fr repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; position: relative; overflow: hidden; }
+    .kpi::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent, var(--blue)); }
+    .kpi-val { font-family: 'IBM Plex Mono', monospace; font-size: 28px; font-weight: 500; line-height: 1.1; }
+    .kpi-lbl { font-size: 12px; color: var(--text3); margin-top: 4px; }
+    .kpi-sub { font-size: 11px; color: var(--text3); margin-top: 6px; }
+    .kpi.score .kpi-val { font-size: 36px; }
+    .maturity { display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+
+    /* Gráficos */
+    .charts { display: grid; grid-template-columns: 340px 1fr; gap: 16px; margin-bottom: 16px; }
+    .donut-wrap { display: flex; align-items: center; gap: 22px; }
+    .donut { position: relative; width: 150px; height: 150px; flex-shrink: 0; }
+    .donut svg { transform: rotate(-90deg); }
+    .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .donut-center .v { font-family: 'IBM Plex Mono', monospace; font-size: 26px; font-weight: 500; }
+    .donut-center .l { font-size: 11px; color: var(--text3); }
+    .legend { display: flex; flex-direction: column; gap: 10px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text2); }
+    .legend-item b { font-family: 'IBM Plex Mono', monospace; font-weight: 500; color: var(--text); margin-left: auto; padding-left: 12px; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+    .domain-bars { display: flex; flex-direction: column; gap: 16px; }
+    .dbar-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+    .dbar-head span:first-child { color: var(--text2); }
+    .dbar-head .mono { color: var(--text); }
+    .stack { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--bg3); }
+    .stack div { height: 100%; transition: width .4s ease; }
+
+    /* Filtros */
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .search { flex: 1; min-width: 220px; position: relative; }
+    .search i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text3); }
+    .search input, .toolbar select { width: 100%; background: var(--bg2); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 9px 12px; font: inherit; font-size: 13px; }
+    .search input { padding-left: 36px; }
+    .toolbar select { width: auto; }
+    .count { font-size: 12px; color: var(--text3); margin-left: auto; }
+
+    /* Controles */
+    .controls { padding: 0; overflow: hidden; }
+    .domain-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; background: var(--bg3); border-bottom: 1px solid var(--border); font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .06em; }
+    .domain-header .mono { text-transform: none; letter-spacing: 0; color: var(--text3); font-weight: 400; }
+    .row { border-bottom: 1px solid var(--border); }
+    .row:last-child { border-bottom: none; }
+    .row-main { display: grid; grid-template-columns: 64px 1fr auto 32px; gap: 14px; align-items: center; padding: 10px 18px; }
+    .row:hover { background: rgba(255,255,255,.015); }
+    .cid { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--blue); }
+    .cname { font-size: 13.5px; color: var(--text); }
+    .has-note { color: var(--amber); font-size: 13px; margin-left: 6px; }
+    .seg { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 2px; }
+    .seg button { border: none; background: transparent; color: var(--text3); font: inherit; font-size: 11.5px; font-weight: 500; padding: 5px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; transition: .12s; }
+    .seg button:hover { color: var(--text); }
+    .seg button.on.none { background: var(--coral-dim); color: var(--coral); }
+    .seg button.on.partial { background: var(--amber-dim); color: var(--amber); }
+    .seg button.on.full { background: var(--green-dim); color: var(--green); }
+    .seg button.on.na { background: var(--gray-dim); color: var(--gray); }
+    .expand { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 18px; display: flex; }
+    .expand:hover { color: var(--text); }
+    .row-detail { display: none; padding: 0 18px 14px 96px; gap: 10px; grid-template-columns: 1fr 180px; }
+    .row.open .row-detail { display: grid; }
+    .row-detail textarea, .row-detail input { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 12.5px; resize: vertical; }
+    .row-detail label { font-size: 11px; color: var(--text3); display: block; margin-bottom: 4px; }
+    .empty { padding: 32px; text-align: center; color: var(--text3); }
+
+    footer { text-align: center; color: var(--text3); font-size: 11px; padding: 24px 0 8px; }
+
+    @media (max-width: 980px) {
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .kpi.score { grid-column: span 2; }
+      .charts { grid-template-columns: 1fr; }
+      .nav-links span { display: none; }
+      .row-main { grid-template-columns: 56px 1fr 32px; }
+      .row-main .seg { grid-column: 1 / -1; order: 4; }
+      .row-detail { grid-template-columns: 1fr; padding-left: 18px; }
+    }
+
+    /* Reporte imprimible */
+    @media print {
+      :root { --bg: #fff; --bg2: #fff; --bg3: #f3f5f9; --border: #d9dee8; --text: #111827; --text2: #374151; --text3: #6b7280; }
+      nav, .toolbar, .header-meta .btn, .expand, .no-print { display: none !important; }
+      main { padding: 0; max-width: none; }
+      .card, .kpi { break-inside: avoid; }
+      .row-detail { display: none !important; }
+      .seg button:not(.on) { display: none; }
+      body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="nav-brand" href="../index.html"><i class="ti ti-shield-lock"></i>ISO <span>27001</span></a>
+    <div class="nav-links">
+      <a href="../index.html"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span></a>
+      <a href="gap-analysis.html" class="active"><i class="ti ti-chart-dots"></i><span>Gap Analysis</span></a>
+      <a href="risk-management.html"><i class="ti ti-alert-triangle"></i><span>Riesgos</span></a>
+      <a href="audit.html"><i class="ti ti-clipboard-check"></i><span>Auditoría</span></a>
+      <a href="evidence.html"><i class="ti ti-folder-check"></i><span>Evidencias</span></a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="page-header">
+      <div>
+        <div class="eyebrow">ISO/IEC 27001:2022 · Anexo A</div>
+        <h1>Análisis de brechas</h1>
+        <div class="subtitle">Evalúa el nivel de implementación de los 93 controles y documenta la evidencia de cada uno.</div>
+      </div>
+      <div class="header-meta">
+        <input class="org-input" id="org" placeholder="Organización evaluada" oninput="saveMeta()">
+        <button class="btn primary" onclick="window.print()"><i class="ti ti-file-type-pdf"></i>Reporte PDF</button>
+      </div>
+    </div>
+
+    <!-- Indicadores -->
+    <section class="kpis">
+      <div class="kpi score" style="--accent:var(--blue)">
+        <div class="kpi-val" id="k-score">0%</div>
+        <div class="kpi-lbl">Nivel de cumplimiento</div>
+        <span class="maturity" id="k-maturity">—</span>
+      </div>
+      <div class="kpi" style="--accent:var(--green)">
+        <div class="kpi-val" id="k-full" style="color:var(--green)">0</div>
+        <div class="kpi-lbl">Implementados</div>
+      </div>
+      <div class="kpi" style="--accent:var(--amber)">
+        <div class="kpi-val" id="k-partial" style="color:var(--amber)">0</div>
+        <div class="kpi-lbl">Parciales</div>
+      </div>
+      <div class="kpi" style="--accent:var(--coral)">
+        <div class="kpi-val" id="k-none" style="color:var(--coral)">0</div>
+        <div class="kpi-lbl">Brechas abiertas</div>
+      </div>
+      <div class="kpi" style="--accent:var(--gray)">
+        <div class="kpi-val" id="k-na" style="color:var(--gray)">0</div>
+        <div class="kpi-lbl">No aplica</div>
+        <div class="kpi-sub" id="k-applicable">93 controles aplicables</div>
+      </div>
+    </section>
+
+    <!-- Gráficos -->
+    <section class="charts">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-chart-donut"></i>Distribución de estados</div>
+        <div class="donut-wrap">
+          <div class="donut">
+            <svg width="150" height="150" viewBox="0 0 150 150" id="donut-svg"></svg>
+            <div class="donut-center"><div class="v" id="donut-pct">0%</div><div class="l">implementado</div></div>
+          </div>
+          <div class="legend" id="legend"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-layout-list"></i>Cumplimiento por dominio</div>
+        <div class="domain-bars" id="domain-bars"></div>
+      </div>
+    </section>
+
+    <!-- Filtros -->
+    <div class="toolbar">
+      <div class="search"><i class="ti ti-search"></i><input id="q" placeholder="Buscar control por ID o nombre…" oninput="renderControls()"></div>
+      <select id="filter-domain" onchange="renderControls()">
+        <option value="all">Todos los dominios</option>
+        <option value="A.5">A.5 — Organizacionales</option>
+        <option value="A.6">A.6 — Personas</option>
+        <option value="A.7">A.7 — Físicos</option>
+        <option value="A.8">A.8 — Tecnológicos</option>
+      </select>
+      <select id="filter-status" onchange="renderControls()">
+        <option value="all">Todos los estados</option>
+        <option value="none">Inexistente</option>
+        <option value="partial">Parcial</option>
+        <option value="full">Completo</option>
+        <option value="na">No aplica</option>
+      </select>
+      <button class="btn" onclick="exportCSV()"><i class="ti ti-file-spreadsheet"></i>CSV</button>
+      <button class="btn" onclick="exportJSON()"><i class="ti ti-download"></i>JSON</button>
+      <button class="btn" onclick="document.getElementById('import-file').click()"><i class="ti ti-upload"></i>Importar</button>
+      <input type="file" id="import-file" accept="application/json" style="display:none" onchange="importJSON(event)">
+      <button class="btn danger" onclick="resetAll()"><i class="ti ti-refresh"></i>Reiniciar</button>
+    </div>
+    <div class="toolbar no-print" style="margin-top:-4px"><span class="count" id="count"></span></div>
+
+    <section class="card controls" id="controls-container"></section>
+
+    <footer>ISO/IEC 27001:2022 Gap Analysis Toolkit · Los datos se guardan solo en este navegador.</footer>
+  </main>
+
+  <script>
+    const CONTROLS = [
+      {id:'A.5.1',name:'Políticas de seguridad de la información',domain:'A.5'},
+      {id:'A.5.2',name:'Roles y responsabilidades de SI',domain:'A.5'},
+      {id:'A.5.3',name:'Segregación de funciones',domain:'A.5'},
+      {id:'A.5.4',name:'Responsabilidades de la dirección',domain:'A.5'},
+      {id:'A.5.5',name:'Contacto con autoridades',domain:'A.5'},
+      {id:'A.5.6',name:'Contacto con grupos de interés especial',domain:'A.5'},
+      {id:'A.5.7',name:'Inteligencia de amenazas',domain:'A.5'},
+      {id:'A.5.8',name:'SI en la gestión de proyectos',domain:'A.5'},
+      {id:'A.5.9',name:'Inventario de activos de información',domain:'A.5'},
+      {id:'A.5.10',name:'Uso aceptable de activos',domain:'A.5'},
+      {id:'A.5.11',name:'Devolución de activos',domain:'A.5'},
+      {id:'A.5.12',name:'Clasificación de la información',domain:'A.5'},
+      {id:'A.5.13',name:'Etiquetado de la información',domain:'A.5'},
+      {id:'A.5.14',name:'Transferencia de información',domain:'A.5'},
+      {id:'A.5.15',name:'Control de acceso',domain:'A.5'},
+      {id:'A.5.16',name:'Gestión de identidad',domain:'A.5'},
+      {id:'A.5.17',name:'Información de autenticación',domain:'A.5'},
+      {id:'A.5.18',name:'Derechos de acceso',domain:'A.5'},
+      {id:'A.5.19',name:'SI en relaciones con proveedores',domain:'A.5'},
+      {id:'A.5.20',name:'Acuerdos con proveedores',domain:'A.5'},
+      {id:'A.5.21',name:'SI en la cadena de suministro TIC',domain:'A.5'},
+      {id:'A.5.22',name:'Seguimiento y revisión de servicios de proveedores',domain:'A.5'},
+      {id:'A.5.23',name:'SI para el uso de servicios en la nube',domain:'A.5'},
+      {id:'A.5.24',name:'Planificación de gestión de incidentes de SI',domain:'A.5'},
+      {id:'A.5.25',name:'Evaluación y decisión sobre eventos de SI',domain:'A.5'},
+      {id:'A.5.26',name:'Respuesta a incidentes de SI',domain:'A.5'},
+      {id:'A.5.27',name:'Aprendizaje de incidentes de SI',domain:'A.5'},
+      {id:'A.5.28',name:'Recopilación de evidencia',domain:'A.5'},
+      {id:'A.5.29',name:'SI durante la interrupción',domain:'A.5'},
+      {id:'A.5.30',name:'Preparación TIC para continuidad de negocio',domain:'A.5'},
+      {id:'A.5.31',name:'Requisitos legales, estatutarios, reglamentarios',domain:'A.5'},
+      {id:'A.5.32',name:'Derechos de propiedad intelectual',domain:'A.5'},
+      {id:'A.5.33',name:'Protección de registros',domain:'A.5'},
+      {id:'A.5.34',name:'Privacidad y protección de datos personales',domain:'A.5'},
+      {id:'A.5.35',name:'Revisión independiente de SI',domain:'A.5'},
+      {id:'A.5.36',name:'Cumplimiento de políticas y normas de SI',domain:'A.5'},
+      {id:'A.5.37',name:'Procedimientos de operación documentados',domain:'A.5'},
+      {id:'A.6.1',name:'Investigación de antecedentes',domain:'A.6'},
+      {id:'A.6.2',name:'Términos y condiciones de empleo',domain:'A.6'},
+      {id:'A.6.3',name:'Concienciación, educación y formación en SI',domain:'A.6'},
+      {id:'A.6.4',name:'Proceso disciplinario',domain:'A.6'},
+      {id:'A.6.5',name:'Responsabilidades al término del empleo',domain:'A.6'},
+      {id:'A.6.6',name:'Acuerdos de confidencialidad',domain:'A.6'},
+      {id:'A.6.7',name:'Trabajo remoto',domain:'A.6'},
+      {id:'A.6.8',name:'Reporte de eventos de SI',domain:'A.6'},
+      {id:'A.7.1',name:'Perímetros de seguridad física',domain:'A.7'},
+      {id:'A.7.2',name:'Entrada física',domain:'A.7'},
+      {id:'A.7.3',name:'Seguridad de oficinas, salas e instalaciones',domain:'A.7'},
+      {id:'A.7.4',name:'Monitoreo de seguridad física',domain:'A.7'},
+      {id:'A.7.5',name:'Protección contra amenazas físicas y ambientales',domain:'A.7'},
+      {id:'A.7.6',name:'Trabajo en áreas seguras',domain:'A.7'},
+      {id:'A.7.7',name:'Escritorio y pantalla despejados',domain:'A.7'},
+      {id:'A.7.8',name:'Ubicación y protección de equipos',domain:'A.7'},
+      {id:'A.7.9',name:'Seguridad de activos fuera de las instalaciones',domain:'A.7'},
+      {id:'A.7.10',name:'Medios de almacenamiento',domain:'A.7'},
+      {id:'A.7.11',name:'Servicios de suministro',domain:'A.7'},
+      {id:'A.7.12',name:'Seguridad del cableado',domain:'A.7'},
+      {id:'A.7.13',name:'Mantenimiento de equipos',domain:'A.7'},
+      {id:'A.7.14',name:'Eliminación o reutilización segura de equipos',domain:'A.7'},
+      {id:'A.8.1',name:'Dispositivos de punto final del usuario',domain:'A.8'},
+      {id:'A.8.2',name:'Derechos de acceso privilegiado',domain:'A.8'},
+      {id:'A.8.3',name:'Restricción de acceso a la información',domain:'A.8'},
+      {id:'A.8.4',name:'Acceso al código fuente',domain:'A.8'},
+      {id:'A.8.5',name:'Autenticación segura',domain:'A.8'},
+      {id:'A.8.6',name:'Gestión de la capacidad',domain:'A.8'},
+      {id:'A.8.7',name:'Protección contra malware',domain:'A.8'},
+      {id:'A.8.8',name:'Gestión de vulnerabilidades técnicas',domain:'A.8'},
+      {id:'A.8.9',name:'Gestión de la configuración',domain:'A.8'},
+      {id:'A.8.10',name:'Eliminación de la información',domain:'A.8'},
+      {id:'A.8.11',name:'Enmascaramiento de datos',domain:'A.8'},
+      {id:'A.8.12',name:'Prevención de fuga de datos',domain:'A.8'},
+      {id:'A.8.13',name:'Copia de seguridad de la información',domain:'A.8'},
+      {id:'A.8.14',name:'Redundancia de instalaciones de procesamiento',domain:'A.8'},
+      {id:'A.8.15',name:'Registro de actividades (logging)',domain:'A.8'},
+      {id:'A.8.16',name:'Actividades de monitoreo',domain:'A.8'},
+      {id:'A.8.17',name:'Sincronización de relojes',domain:'A.8'},
+      {id:'A.8.18',name:'Uso de programas de utilidad privilegiados',domain:'A.8'},
+      {id:'A.8.19',name:'Instalación de software en sistemas operativos',domain:'A.8'},
+      {id:'A.8.20',name:'Seguridad de redes',domain:'A.8'},
+      {id:'A.8.21',name:'Seguridad de los servicios de red',domain:'A.8'},
+      {id:'A.8.22',name:'Segregación de redes',domain:'A.8'},
+      {id:'A.8.23',name:'Filtrado web',domain:'A.8'},
+      {id:'A.8.24',name:'Uso de criptografía',domain:'A.8'},
+      {id:'A.8.25',name:'Ciclo de vida de desarrollo seguro',domain:'A.8'},
+      {id:'A.8.26',name:'Requisitos de seguridad de aplicaciones',domain:'A.8'},
+      {id:'A.8.27',name:'Principios de arquitectura segura',domain:'A.8'},
+      {id:'A.8.28',name:'Codificación segura',domain:'A.8'},
+      {id:'A.8.29',name:'Pruebas de seguridad en desarrollo y aceptación',domain:'A.8'},
+      {id:'A.8.30',name:'Desarrollo subcontratado',domain:'A.8'},
+      {id:'A.8.31',name:'Separación de entornos de desarrollo, prueba y producción',domain:'A.8'},
+      {id:'A.8.32',name:'Gestión de cambios',domain:'A.8'},
+      {id:'A.8.33',name:'Información de prueba',domain:'A.8'},
+      {id:'A.8.34',name:'Protección de sistemas de información durante auditoría',domain:'A.8'},
+    ];
+
+    const DOMAINS = {
+      'A.5': 'Controles organizacionales',
+      'A.6': 'Controles de personas',
+      'A.7': 'Controles físicos',
+      'A.8': 'Controles tecnológicos'
+    };
+    const STATUSES = ['none','partial','full','na'];
+    const LABELS = {none:'Inexistente', partial:'Parcial', full:'Completo', na:'N/A'};
+    const COLORS = {full:'var(--green)', partial:'var(--amber)', none:'var(--coral)', na:'var(--gray)'};
+
+    // Almacenamiento (mismas claves que el resto de la suite)
+    function load(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; }
+    }
+    function store(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* almacenamiento no disponible */ }
+    }
+
+    let gapData = load('iso_gap_data', {});   // { 'A.5.1': 'full', ... }
+    let notes   = load('iso_gap_notes', {});  // { 'A.5.1': { evidence: '', owner: '' } }
+    let meta    = load('iso_gap_meta', {});
+    const openRows = new Set();
+
+    function persist() {
+      store('iso_gap_data', gapData);
+      store('iso_gap_notes', notes);
+      // Formato que usa el dashboard
+      const saved = CONTROLS.map(c => ({...c, status: gapData[c.id] || 'none'})).filter(c => c.status !== 'none');
+      store('iso_gap', saved);
+    }
+
+    function setStatus(id, status) {
+      gapData[id] = status;
+      persist();
+      renderControls();
+      updateSummary();
+    }
+
+    function setNote(id, field, value) {
+      notes[id] = {...(notes[id] || {}), [field]: value};
+      persist();
+      const icon = document.querySelector(`[data-note-icon="${id}"]`);
+      const has = (notes[id].evidence || notes[id].owner || '').trim().length > 0;
+      if (icon) icon.style.display = has ? 'inline' : 'none';
+    }
+
+    function toggleRow(id) {
+      openRows.has(id) ? openRows.delete(id) : openRows.add(id);
+      renderControls();
+    }
+
+    function saveMeta() {
+      meta.org = document.getElementById('org').value;
+      store('iso_gap_meta', meta);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+
+    // Métricas: Completo = 1, Parcial = 0.5; N/A se excluye del total
+    function stats(list) {
+      const s = {full:0, partial:0, none:0, na:0};
+      list.forEach(c => s[gapData[c.id] || 'none']++);
+      const applicable = list.length - s.na;
+      s.applicable = applicable;
+      s.score = applicable ? Math.round(((s.full + s.partial * 0.5) / applicable) * 100) : 0;
+      s.pctFull = applicable ? Math.round((s.full / applicable) * 100) : 0;
+      return s;
+    }
+
+    function maturityLabel(score) {
+      if (score >= 85) return ['Optimizado', 'var(--green)', 'var(--green-dim)'];
+      if (score >= 65) return ['Gestionado', 'var(--green)', 'var(--green-dim)'];
+      if (score >= 40) return ['Definido', 'var(--amber)', 'var(--amber-dim)'];
+      if (score >= 15) return ['Inicial', 'var(--coral)', 'var(--coral-dim)'];
+      return ['Sin evaluar / incipiente', 'var(--text3)', 'var(--gray-dim)'];
+    }
+
+    function updateSummary() {
+      const s = stats(CONTROLS);
+      document.getElementById('k-score').textContent = s.score + '%';
+      document.getElementById('k-full').textContent = s.full;
+      document.getElementById('k-partial').textContent = s.partial;
+      document.getElementById('k-none').textContent = s.none;
+      document.getElementById('k-na').textContent = s.na;
+      document.getElementById('k-applicable').textContent = s.applicable + ' controles aplicables';
+      const [label, color, bg] = maturityLabel(s.score);
+      const m = document.getElementById('k-maturity');
+      m.textContent = 'Madurez: ' + label; m.style.color = color; m.style.background = bg;
+
+      // Dona
+      const total = CONTROLS.length, r = 60, circ = 2 * Math.PI * r;
+      let offset = 0, svg = `<circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--bg3)" stroke-width="18"/>`;
+      ['full','partial','none','na'].forEach(k => {
+        const len = (s[k] / total) * circ;
+        if (len > 0) svg += `<circle cx="75" cy="75" r="${r}" fill="none" stroke="${COLORS[k]}" stroke-width="18" stroke-dasharray="${len} ${circ - len}" stroke-dashoffset="${-offset}"/>`;
+        offset += len;
+      });
+      document.getElementById('donut-svg').innerHTML = svg;
+      document.getElementById('donut-pct').textContent = s.pctFull + '%';
+      document.getElementById('legend').innerHTML = ['full','partial','none','na'].map(k =>
+        `<div class="legend-item"><span class="dot" style="background:${COLORS[k]}"></span>${LABELS[k]}<b>${s[k]}</b></div>`).join('');
+
+      // Barras por dominio
+      document.getElementById('domain-bars').innerHTML = Object.keys(DOMAINS).map(d => {
+        const list = CONTROLS.filter(c => c.domain === d);
+        const ds = stats(list), n = list.length;
+        const seg = k => `<div style="width:${(ds[k] / n) * 100}%;background:${COLORS[k]}" title="${LABELS[k]}: ${ds[k]}"></div>`;
+        return `<div>
+          <div class="dbar-head"><span>${d} · ${DOMAINS[d]} <span style="color:var(--text3)">(${n})</span></span><span class="mono">${ds.score}%</span></div>
+          <div class="stack">${seg('full')}${seg('partial')}${seg('none')}${seg('na')}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderControls() {
+      const domainFilter = document.getElementById('filter-domain').value;
+      const statusFilter = document.getElementById('filter-status').value;
+      const q = document.getElementById('q').value.trim().toLowerCase();
+      let html = '', shown = 0;
+
+      Object.keys(DOMAINS).forEach(domain => {
+        if (domainFilter !== 'all' && domainFilter !== domain) return;
+        const list = CONTROLS.filter(c => c.domain === domain
+          && (statusFilter === 'all' || (gapData[c.id] || 'none') === statusFilter)
+          && (!q || c.id.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)));
+        if (!list.length) return;
+        const ds = stats(CONTROLS.filter(c => c.domain === domain));
+        html += `<div class="domain-header"><span>${domain} — ${DOMAINS[domain]}</span><span class="mono">${ds.score}% cumplimiento</span></div>`;
+        list.forEach(c => {
+          shown++;
+          const st = gapData[c.id] || 'none';
+          const n = notes[c.id] || {};
+          const hasNote = ((n.evidence || '') + (n.owner || '')).trim().length > 0;
+          const open = openRows.has(c.id);
+          html += `<div class="row ${open ? 'open' : ''}">
+            <div class="row-main">
+              <span class="cid">${c.id}</span>
+              <span class="cname">${c.name}<i class="ti ti-paperclip has-note" data-note-icon="${c.id}" style="display:${hasNote ? 'inline' : 'none'}" title="Tiene evidencia o notas"></i></span>
+              <div class="seg">${STATUSES.map(s => `<button class="${s} ${st === s ? 'on' : ''}" onclick="setStatus('${c.id}','${s}')">${LABELS[s]}</button>`).join('')}</div>
+              <button class="expand" onclick="toggleRow('${c.id}')" title="Evidencia y responsable"><i class="ti ti-chevron-${open ? 'up' : 'down'}"></i></button>
+            </div>
+            <div class="row-detail">
+              <div><label>Evidencia / observaciones</label><textarea rows="2" placeholder="Ej.: Política aprobada v2.1, acta de comité 03/2026…" oninput="setNote('${c.id}','evidence',this.value)">${esc(n.evidence)}</textarea></div>
+              <div><label>Responsable</label><input placeholder="Dueño del control" value="${esc(n.owner)}" oninput="setNote('${c.id}','owner',this.value)"></div>
+            </div>
+          </div>`;
+        });
+      });
+
+      document.getElementById('controls-container').innerHTML = html || '<div class="empty"><i class="ti ti-filter-off" style="font-size:22px"></i><p>Sin resultados para estos filtros.</p></div>';
+      document.getElementById('count').textContent = `Mostrando ${shown} de ${CONTROLS.length} controles`;
+    }
+
+    // Exportar / importar
+    function download(content, name, type) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content], {type}));
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+    const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+    function exportCSV() {
+      let csv = '﻿ID,Control,Dominio,Estado,Responsable,Evidencia\n';
+      CONTROLS.forEach(c => {
+        const n = notes[c.id] || {};
+        csv += [c.id, c.name, c.domain, LABELS[gapData[c.id] || 'none'], n.owner, n.evidence].map(q).join(',') + '\n';
+      });
+      download(csv, 'gap-analysis-iso27001.csv', 'text/csv;charset=utf-8');
+    }
+
+    function exportJSON() {
+      const data = {
+        tool: 'ISO-27001-Suite', version: 2, exported: new Date().toISOString(),
+        organization: meta.org || '', summary: stats(CONTROLS),
+        controls: CONTROLS.map(c => ({...c, status: gapData[c.id] || 'none', ...(notes[c.id] || {})}))
+      };
+      download(JSON.stringify(data, null, 2), 'gap-analysis-iso27001.json', 'application/json');
+    }
+
+    function importJSON(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          gapData = {}; notes = {};
+          (data.controls || []).forEach(c => {
+            if (STATUSES.includes(c.status)) gapData[c.id] = c.status;
+            if (c.evidence || c.owner) notes[c.id] = {evidence: c.evidence || '', owner: c.owner || ''};
+          });
+          meta.org = data.organization || meta.org || '';
+          document.getElementById('org').value = meta.org;
+          store('iso_gap_meta', meta);
+          persist(); renderControls(); updateSummary();
+        } catch (e) {
+          document.getElementById('count').textContent = 'El archivo no es un JSON válido de esta herramienta.';
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
+    }
+
+    function resetAll() {
+      if (!confirm('¿Borrar todos los estados, evidencias y responsables de este análisis?')) return;
+      gapData = {}; notes = {}; openRows.clear();
+      persist(); renderControls(); updateSummary();
+    }
+
+    document.getElementById('org').value = meta.org || '';
+    renderControls();
+    updateSummary();
+  </script>
+</body>
+</html>
